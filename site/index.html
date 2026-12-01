@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube DJ: free Mac DJ app with real-time pitch shifting</title>
+<meta name="description" content="A free, open-source two-deck DJ app for Mac that mixes anything on YouTube. Shift pitch ±12 semitones without changing tempo, key-sync with Camelot codes, and beat-sync both decks.">
+<link rel="canonical" href="https://youtubedj.codyh.xyz/">
+<meta name="theme-color" content="#161922">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YouTube DJ">
+<meta property="og:title" content="YouTube DJ: put any two songs on YouTube in the same key">
+<meta property="og:description" content="A free two-deck DJ app for Mac. Real-time pitch shifting independent of tempo, key sync, beat sync, and a full mixer, for anything on YouTube.">
+<meta property="og:url" content="https://youtubedj.codyh.xyz/">
+<meta property="og:image" content="https://youtubedj.codyh.xyz/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="YouTube DJ: two decks synced, deck B shifted −5 semitones from E minor to B minor.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="YouTube DJ: put any two songs on YouTube in the same key">
+<meta name="twitter:description" content="A free two-deck DJ app for Mac. Real-time pitch shifting independent of tempo, key sync, beat sync, and a full mixer, for anything on YouTube.">
+<meta name="twitter:image" content="https://youtubedj.codyh.xyz/og.png">
+<meta name="twitter:image:alt" content="YouTube DJ: two decks synced, deck B shifted −5 semitones from E minor to B minor.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "YouTube DJ",
+  "url": "https://youtubedj.codyh.xyz/",
+  "downloadUrl": "https://github.com/codyhxyz/youtube-dj/releases/latest/download/YouTube-DJ-arm64.dmg",
+  "operatingSystem": "macOS 13 or later, Apple Silicon",
+  "applicationCategory": "MultimediaApplication",
+  "description": "A free, open-source two-deck DJ app for Mac that mixes anything on YouTube, with real-time pitch shifting independent of tempo, key detection and key sync, BPM detection and beat sync.",
+  "screenshot": "https://youtubedj.codyh.xyz/img/app-1400.webp",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Cody Hergenroeder", "url": "https://codyh.xyz" }
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* The app's own panel: deep slate-indigo hardware. The only loud colors are the two deck hues
+     and the Camelot key colors, so pitch and key are what the eye finds first. */
+  :root {
+    --bg: #161922;
+    --panel: #1c202b;
+    --panel-2: #212634;
+    --raised: #2a303f;
+    --raised-hi: #333a4c;
+    --line: #2b3141;
+    --line-2: #394054;
+    --well: #101219;
+    --text: #e7e9f0;
+    --dim: #9aa0b4;
+    --faint: #6c7389;
+    --a: #8ea2ff;
+    --a-ink: #b9c4ff;
+    --b: #ff9a76;
+    --mint: #56dcae;
+    --ink: #14161d;
+
+    --f-head: 'Avenir Next Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --f-body: 'Avenir Next', 'Barlow', 'Helvetica Neue', sans-serif;
+    --f-num: 'DIN Alternate', 'Barlow Condensed', 'Avenir Next Condensed', sans-serif;
+
+    --gutter: clamp(16px, 4vw, 48px);
+    --max: 1240px;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 18px/1.55 var(--f-body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--a-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { color: #d6dcff; }
+  :focus-visible { outline: 2px solid var(--a-ink); outline-offset: 2px; border-radius: 3px; }
+  h1, h2, h3 { font-family: var(--f-head); font-weight: 700; margin: 0; text-wrap: balance; }
+  p { margin: 0 0 1em; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+  /* ---------- buttons (the app's raised hardware keys) ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font: 600 19px/1 var(--f-head);
+    letter-spacing: .01em;
+    padding: 15px 26px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color .12s, box-shadow .12s, color .12s;
+  }
+  .btn-primary {
+    background: var(--a); color: var(--ink);
+    box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 0 0 1px rgba(142,162,255,.4), 0 8px 28px rgba(142,162,255,.22);
+  }
+  .btn-primary:hover { background: #a3b3ff; color: var(--ink); }
+  .btn-quiet {
+    background: var(--raised); color: var(--text); border-color: var(--line-2);
+    box-shadow: 0 1px 0 rgba(255,255,255,.06) inset;
+  }
+  .btn-quiet:hover { background: var(--raised-hi); color: var(--text); }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-top: 18px; padding-bottom: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+  .brand svg { width: 30px; height: 22px; }
+  .brand span { font: 700 23px/1 var(--f-head); letter-spacing: .005em; }
+  .topbar nav { display: flex; align-items: center; gap: 22px; }
+  .topbar nav a { font: 600 17px/1 var(--f-head); color: var(--dim); text-decoration: none; }
+  .topbar nav a:hover { color: var(--text); }
+  .topbar nav .btn { padding: 10px 16px; font-size: 16px; color: var(--ink); }
+
+  /* ---------- hero ---------- */
+  .hero { padding-top: clamp(24px, 4vw, 52px); padding-bottom: 28px; }
+  .hero-head {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 24px 56px; align-items: end;
+  }
+  .hero h1 {
+    font-size: clamp(46px, 6vw, 86px);
+    line-height: .94;
+    letter-spacing: -.012em;
+    font-weight: 700;
+  }
+  .hero-side p { color: var(--dim); font-size: 19px; margin-bottom: 22px; max-width: 34em; }
+  .hero-side p strong { color: var(--text); font-weight: 600; }
+  .req { font: 500 15px/1.4 var(--f-body); color: var(--faint); margin-top: 12px; }
+
+  /* ---------- the instrument (live demo) ---------- */
+  .rig {
+    margin-top: clamp(28px, 3.6vw, 44px);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 30px 80px rgba(5,6,12,.55);
+    overflow: hidden;
+  }
+  .rig-waves { position: relative; background: var(--well); border-bottom: 1px solid var(--line); }
+  .wave-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; height: 64px; }
+  .wave-row + .wave-row { border-top: 1px solid #1a1d27; }
+  .deck-tag { font: 700 20px/1 var(--f-head); text-align: center; }
+  .deck-a { color: var(--a); }
+  .deck-b { color: var(--b); }
+  .wave-row canvas { width: 100%; height: 64px; display: block; }
+  .wave-meta {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 14px 0 12px; min-width: 196px; justify-content: flex-end;
+  }
+  .bpm { font: 400 22px/1 var(--f-num); font-variant-numeric: tabular-nums; }
+  .bpm small { font: 500 13px/1 var(--f-head); color: var(--faint); margin-left: 3px; }
+  .playhead {
+    position: absolute; top: 0; bottom: 0; left: 34px; width: 2px; margin-left: -1px;
+    background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.5);
+    pointer-events: none; opacity: 0; transition: opacity .2s;
+  }
+  .rig.is-playing .playhead { opacity: .9; }
+
+  .key-badge {
+    display: inline-flex; align-items: baseline; gap: 8px;
+    padding: 6px 11px 5px; border-radius: 5px;
+    color: var(--ink); background: hsl(228 10% 46%);
+    font: 600 20px/1 var(--f-head);
+    transition: background-color .15s;
+    white-space: nowrap;
+  }
+  .key-badge b { font: 400 21px/1 var(--f-num); }
+  .key-badge span { font: 400 16px/1 var(--f-num); opacity: .75; }
+
+  .rig-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 26px 34px; padding: 24px 26px 26px;
+  }
+  .pitch-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .pitch-caption { font: 500 16px/1 var(--f-head); color: var(--dim); display: flex; gap: 10px; align-items: center; }
+  .pitch-caption .deck-tag { font-size: 16px; }
+  .pitch-value {
+    font: 400 clamp(64px, 8vw, 92px)/.9 var(--f-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    margin-top: 8px;
+    color: var(--text);
+  }
+  .pitch-value small { font: 500 .3em/1 var(--f-head); color: var(--dim); margin-left: 6px; letter-spacing: 0; }
+  .pitch-sub { font: 500 15px/1.3 var(--f-head); color: var(--faint); margin-top: 8px; }
+  .heard { text-align: right; }
+  .heard .key-badge { font-size: 30px; padding: 10px 18px 9px; gap: 12px; border-radius: 6px; min-width: 156px; justify-content: center; }
+  .heard .key-badge b { font-size: 32px; }
+  .heard .key-badge span { font-size: 22px; }
+  .heard .pitch-sub { margin-top: 10px; }
+
+  /* Pitch strip: the key you'd land on at every semitone, −12..+12 */
+  .strip-wrap { margin-top: 22px; }
+  .strip {
+    position: relative; display: grid; grid-template-columns: repeat(25, minmax(0, 1fr));
+    height: 50px; border-radius: 6px; overflow: visible;
+    background: var(--well); border: 1px solid var(--line-2);
+    cursor: ew-resize; touch-action: none; user-select: none;
+  }
+  .strip:focus-visible { outline-offset: 3px; }
+  .cell {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    font: 400 14px/1 var(--f-num); color: rgba(231,233,240,.62);
+    border-right: 1px solid rgba(16,18,25,.7);
+  }
+  .cell:first-child { border-radius: 5px 0 0 5px; }
+  .cell:last-child { border-right: 0; border-radius: 0 5px 5px 0; }
+  .cell.fits::after {
+    content: ''; position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px;
+    border-radius: 50%; background: var(--a);
+  }
+  .cell.here { color: var(--ink); font-weight: 600; }
+  .needle {
+    position: absolute; top: -10px; bottom: -10px; width: 2px; margin-left: -1px;
+    background: linear-gradient(#fff 0 12px, transparent 12px calc(100% - 12px), #fff calc(100% - 12px));
+    pointer-events: none;
+    transition: left .16s cubic-bezier(.3,.7,.2,1);
+  }
+  .needle::before {
+    content: ''; position: absolute; top: 0; left: -6px;
+    border: 7px solid transparent; border-top: 8px solid #fff; border-bottom: 0;
+  }
+  .strip.is-dragging .needle { transition: none; }
+  .strip-scale {
+    display: grid; grid-template-columns: repeat(25, minmax(0, 1fr));
+    font: 400 13px/1 var(--f-num); color: var(--faint); margin-top: 7px;
+  }
+  .strip-scale span { text-align: center; }
+
+  .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+  .key {
+    font: 600 17px/1 var(--f-head); letter-spacing: .02em;
+    color: var(--text); background: var(--raised);
+    border: 1px solid var(--line-2); border-radius: 5px;
+    padding: 12px 6px; cursor: pointer;
+    box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 2px 0 rgba(0,0,0,.25);
+    transition: background-color .1s, color .1s, box-shadow .1s;
+    white-space: nowrap;
+  }
+  .key:hover { background: var(--raised-hi); }
+  .key:active { box-shadow: 0 1px 0 rgba(255,255,255,.04) inset; transform: translateY(1px); }
+  .key-num { font-family: var(--f-num); font-weight: 400; font-size: 18px; }
+
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  .side-note { font: 400 16px/1.45 var(--f-body); color: var(--dim); margin: 0; }
+  .side-note strong { color: var(--text); font-weight: 600; }
+  .side .key { padding: 15px 10px; font-size: 19px; text-transform: none; }
+  .k-play { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--a); color: var(--ink); border-color: transparent; }
+  .k-play:hover { background: #a3b3ff; }
+  .k-play svg { width: 18px; height: 18px; }
+  .k-sync.is-on { background: hsl(258 72% 56%); color: var(--ink); border-color: transparent; }
+  .xfader { margin-top: 4px; }
+  .xfader-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+  .xfader label { display: block; font: 500 15px/1 var(--f-head); color: var(--faint); margin-bottom: 9px; }
+  .xfader input { width: 100%; accent-color: #c8cde0; }
+  input[type=range].fader {
+    -webkit-appearance: none; appearance: none; height: 28px; background: transparent; margin: 0;
+  }
+  input[type=range].fader::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--well); border: 1px solid var(--line-2); }
+  input[type=range].fader::-moz-range-track { height: 6px; border-radius: 3px; background: var(--well); border: 1px solid var(--line-2); }
+  input[type=range].fader::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 28px; margin-top: -12px; border-radius: 4px;
+    background: linear-gradient(90deg, #b8bdcc, #eef0f6 50%, #b8bdcc); border: 1px solid #6c7389;
+  }
+  input[type=range].fader::-moz-range-thumb {
+    width: 20px; height: 28px; border-radius: 4px;
+    background: linear-gradient(90deg, #b8bdcc, #eef0f6 50%, #b8bdcc); border: 1px solid #6c7389;
+  }
+  .status { min-height: 3em; font: 400 15px/1.45 var(--f-body); color: var(--dim); margin: 0; }
+  .status.is-error { color: #ff8a95; }
+
+  /* ---------- screenshot ---------- */
+  .shot { padding-top: clamp(64px, 9vw, 120px); }
+  .shot-head { max-width: 760px; margin-bottom: 28px; }
+  .shot figure { margin: 0; }
+  .shot img { border-radius: 10px; border: 1px solid var(--line-2); box-shadow: 0 30px 90px rgba(5,6,12,.6); width: 100%; }
+  h2 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1; letter-spacing: -.005em; margin-bottom: 18px; }
+  .lede { color: var(--dim); font-size: 19px; max-width: 40em; }
+
+  /* ---------- feature rows ---------- */
+  .features { padding-top: clamp(56px, 8vw, 110px); }
+  .feature {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 28px 64px; align-items: center;
+    padding: clamp(40px, 6vw, 72px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .feature-text p { color: var(--dim); max-width: 34em; }
+  .feature-text p strong { color: var(--text); font-weight: 600; }
+  .feature figure { margin: 0; }
+  .feature figure img { border-radius: 8px; border: 1px solid var(--line-2); width: 100%; }
+  .feature figcaption { font: 400 15px/1.45 var(--f-body); color: var(--faint); margin-top: 12px; }
+  .feature-tall figure { max-width: 380px; justify-self: center; }
+  .need {
+    background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px;
+    padding: 28px 30px 30px; max-width: 520px;
+  }
+  .need h3 { font-size: 26px; line-height: 1.1; margin-bottom: 12px; }
+  .need p { color: var(--dim); }
+  .need .btn { margin-top: 6px; }
+  .feature-wide { grid-template-columns: 1fr; align-items: start; }
+  .feature-wide .feature-text { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 64px; }
+  .feature-wide .feature-text h2 { grid-row: 1 / span 4; }
+  .feature-wide .feature-text p:last-child { margin-bottom: 0; }
+  .pan { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 8px; }
+  .pan img { min-width: 0; }
+
+  /* Spec readouts, in the app's numeral face */
+  .specs {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 26px 0 0; max-width: 460px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--well);
+  }
+  .specs div { padding: 14px 16px 12px; }
+  .specs div:nth-child(even) { border-left: 1px solid var(--line); }
+  .specs div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .specs dt { font: 400 30px/1 var(--f-num); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+  .specs dd { margin: 6px 0 0; font: 500 14px/1.25 var(--f-head); color: var(--faint); }
+
+  .kbd { font: 500 .92em/1 var(--f-num); padding: 2px 6px 1px; border-radius: 4px; background: var(--raised); border: 1px solid var(--line-2); color: var(--text); }
+
+  /* ---------- FAQ ---------- */
+  .faq { padding-top: clamp(56px, 8vw, 110px); }
+  .faq-list { border-top: 1px solid var(--line); max-width: 860px; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    list-style: none; cursor: pointer; padding: 20px 40px 20px 0; position: relative;
+    font: 600 23px/1.2 var(--f-head);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: '+'; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    font: 400 28px/1 var(--f-num); color: var(--faint); transition: transform .15s;
+  }
+  .faq details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  .faq details p { color: var(--dim); max-width: 44em; padding-bottom: 6px; }
+
+  /* ---------- open source + bottom CTA ---------- */
+  .oss {
+    margin-top: clamp(64px, 9vw, 120px);
+    display: grid; grid-template-columns: auto 1fr auto; gap: 24px 32px; align-items: center;
+    padding: 32px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  }
+  .oss svg { width: 52px; height: 52px; color: var(--text); }
+  .oss h2 { font-size: clamp(28px, 3.2vw, 38px); margin-bottom: 8px; }
+  .oss p { color: var(--dim); margin: 0; }
+
+  .closer { text-align: center; padding: clamp(72px, 10vw, 140px) 0 clamp(56px, 8vw, 100px); }
+  .closer h2 { font-size: clamp(44px, 7vw, 88px); line-height: .95; margin-bottom: 28px; }
+  .closer .req { margin-top: 16px; }
+
+  .foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 26px 0 34px; border-top: 1px solid var(--line);
+    font: 500 16px/1 var(--f-head); color: var(--faint);
+  }
+  footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
+  footer a { color: var(--dim); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px) {
+    .hero-head { grid-template-columns: 1fr; }
+    .rig-body { grid-template-columns: 1fr; }
+    .side { display: grid; grid-template-columns: 1fr 1fr; }
+    .side .side-note, .side .xfader, .side .status { grid-column: 1 / -1; }
+    .feature { grid-template-columns: 1fr; }
+    .feature-wide .feature-text { grid-template-columns: 1fr; }
+    .feature-wide .feature-text h2 { grid-row: auto; }
+    .feature-tall figure { justify-self: start; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .topbar nav .nav-gh { display: none; }
+    .hero-side p { font-size: 18px; }
+    .hero .btn-primary { width: 100%; }
+    .wave-row { grid-template-columns: 26px 1fr; height: 54px; }
+    .wave-row canvas { height: 54px; }
+    .wave-meta { display: none; }
+    .playhead { left: 26px; }
+    .rig-body { padding: 18px 14px 18px; }
+    .pitch-top { flex-direction: column; gap: 14px; }
+    .heard { text-align: left; }
+    .heard .key-badge { font-size: 24px; min-width: 0; padding: 8px 14px 7px; }
+    .heard .key-badge b { font-size: 26px; }
+    .heard .key-badge span { font-size: 18px; }
+    .strip { height: 64px; }
+    .cell { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; }
+    .cell:first-child { border-radius: 0 5px 5px 0; }
+    .cell:last-child { border-radius: 5px 0 0 5px; }
+    .cell.fits::after { bottom: auto; top: 5px; }
+    .strip-scale span:not(.tick) { visibility: hidden; }
+    .steps { gap: 5px; }
+    .key { font-size: 15px; padding: 12px 2px; }
+    .key-num { font-size: 16px; }
+    .oss { grid-template-columns: 1fr; padding: 24px 20px; }
+    .pan img { width: 860px; max-width: none; }
+    .feature-tall figure { max-width: 300px; }
+    .need { padding: 22px 20px 24px; }
+    .closer .btn { width: 100%; }
+    .faq summary { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .needle, .key-badge, .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap topbar">
+  <a class="brand" href="/" aria-label="YouTube DJ home">
+    <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10 Q4.5 1 8 10 T15 10 T22 10 T27 10" fill="none" stroke="#8ea2ff" stroke-width="2"/><path d="M1 13 Q5.5 5 10 13 T19 13 T27 13" fill="none" stroke="#ff9a76" stroke-width="2" opacity=".85"/></svg>
+    <span>YouTube DJ</span>
+  </a>
+  <nav>
+    <a class="nav-gh" href="https://github.com/codyhxyz/youtube-dj">Source on GitHub</a>
+    <a class="btn btn-primary" href="https://github.com/codyhxyz/youtube-dj/releases/latest/download/YouTube-DJ-arm64.dmg">Download</a>
+  </nav>
+</header>
+
+<main>
+<section class="wrap hero" aria-labelledby="hero-title">
+  <div class="hero-head">
+    <h1 id="hero-title">Put any two songs on YouTube in the same key.</h1>
+    <div class="hero-side">
+      <p><strong>YouTube DJ is a free two-deck DJ app for Mac.</strong> It shifts pitch in real time without touching tempo, so any two tracks can share a key and a BPM, and you can mix them live.</p>
+      <a class="btn btn-primary" href="https://github.com/codyhxyz/youtube-dj/releases/latest/download/YouTube-DJ-arm64.dmg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Download for Mac
+      </a>
+      <div class="req">Free and open source. macOS 13 or later on Apple Silicon.</div>
+    </div>
+  </div>
+
+  <!-- Live demo: two loops, deck B through the app's own pitch engine -->
+  <div class="rig" id="rig">
+    <div class="rig-waves">
+      <div class="wave-row">
+        <div class="deck-tag deck-a" aria-hidden="true">A</div>
+        <canvas id="wave-a" aria-label="Deck A waveform"></canvas>
+        <div class="wave-meta"><span class="bpm">122.00<small>BPM</small></span><span class="key-badge" id="badge-a"><b>D</b><span>10B</span></span></div>
+      </div>
+      <div class="wave-row">
+        <div class="deck-tag deck-b" aria-hidden="true">B</div>
+        <canvas id="wave-b" aria-label="Deck B waveform"></canvas>
+        <div class="wave-meta"><span class="bpm">122.00<small>BPM</small></span><span class="key-badge" id="badge-b-small"><b>Em</b><span>9A</span></span></div>
+      </div>
+      <div class="playhead" id="playhead"></div>
+    </div>
+
+    <div class="rig-body">
+      <div class="pitch">
+        <div class="pitch-top">
+          <div>
+            <div class="pitch-caption"><span class="deck-tag deck-b">B</span>Pitch</div>
+            <div class="pitch-value" id="pitch-value" aria-live="off">±0.00<small>st</small></div>
+            <div class="pitch-sub">Key lock on, tempo unchanged</div>
+          </div>
+          <div class="heard">
+            <span class="key-badge" id="badge-b"><b>Em</b><span>9A</span></span>
+            <div class="pitch-sub">Track key Em, 9A</div>
+          </div>
+        </div>
+
+        <div class="strip-wrap">
+          <div class="strip" id="strip" role="slider" tabindex="0"
+               aria-label="Deck B pitch in semitones" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" aria-valuetext="0 semitones, E minor">
+            <div class="needle" id="needle"></div>
+          </div>
+          <div class="strip-scale" id="strip-scale" aria-hidden="true"></div>
+        </div>
+
+        <div class="steps">
+          <button class="key" type="button" data-step="-1"><span class="key-num">−1</span> st</button>
+          <button class="key" type="button" data-step="-0.1"><span class="key-num">−10</span>¢</button>
+          <button class="key" type="button" data-reset>Reset</button>
+          <button class="key" type="button" data-step="0.1"><span class="key-num">+10</span>¢</button>
+          <button class="key" type="button" data-step="1"><span class="key-num">+1</span> st</button>
+        </div>
+      </div>
+
+      <div class="side">
+        <p class="side-note">Two loops at 122 BPM: <strong>deck A in D major, deck B in E minor</strong>, and they clash. Press play, then KEY SYNC.</p>
+        <button class="key k-play" type="button" id="play" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+          <span>Play</span>
+        </button>
+        <button class="key k-sync" type="button" id="keysync">KEY SYNC</button>
+        <div class="xfader">
+          <label for="xfader">Crossfader</label>
+          <div class="xfader-row">
+            <span class="deck-tag deck-a" aria-hidden="true">A</span>
+            <input class="fader" id="xfader" type="range" min="-1" max="1" step="0.01" value="0">
+            <span class="deck-tag deck-b" aria-hidden="true">B</span>
+          </div>
+        </div>
+        <p class="status" id="status" role="status">This is the app's own pitch engine, running in your browser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap shot" aria-labelledby="shot-title">
+  <div class="shot-head">
+    <h2 id="shot-title">The whole set on one screen</h2>
+    <p class="lede">Two decks with zoomed, band-colored waveforms on one playhead, a mixer between them, and your YouTube library underneath. Here deck B is synced to deck A's 122.88 BPM and key-synced down 5 semitones, from E minor to B minor.</p>
+  </div>
+  <figure>
+    <img src="/img/app-1400.webp" srcset="/img/app-1400.webp 1400w, /img/app-2704.webp 2704w" sizes="(max-width: 1240px) 100vw, 1144px"
+         width="2704" height="1698" alt="YouTube DJ with two Daft Punk tracks loaded. Both decks at 122.88 BPM; deck A in D (10B), deck B shifted −5.00 semitones to B minor (10A).">
+  </figure>
+</section>
+
+<div class="wrap features">
+  <section class="feature" aria-labelledby="f-pitch">
+    <div class="feature-text">
+      <h2 id="f-pitch">Pitch moves. Tempo stays.</h2>
+      <p>Each deck has its own pitch control, <strong>±12 semitones in 1-cent steps</strong>, and it never changes tempo. Turn it while the track plays: there's no click, and you hear the change within about 10 ms.</p>
+      <p>Key lock is on by default, so speeding a track up to match a mix doesn't drag its key along. Turn key lock off and pitch follows tempo, like a turntable.</p>
+      <p>Under the hood it's Signalsmith Stretch, modified to transpose by exact resampling, so a shift lands where the readout says.</p>
+      <dl class="specs">
+        <div><dt>±12 st</dt><dd>Range</dd></div>
+        <div><dt>1¢</dt><dd>Resolution</dd></div>
+        <div><dt>&lt;0.005%</dt><dd>Pitch error</dd></div>
+        <div><dt>~10 ms</dt><dd>Until you hear it</dd></div>
+      </dl>
+    </div>
+    <figure>
+      <img src="/img/pitch.webp" width="790" height="430" loading="lazy" alt="Deck B pitch panel: −5.00 st, key badge Bm 10A, track key Em 9A, and the pitch strip of Camelot codes from −12 to +12.">
+      <figcaption>Deck B at −5.00 st. The strip shows the key at every semitone; dots mark the ones that fit deck A.</figcaption>
+    </figure>
+  </section>
+
+  <section class="feature feature-wide" aria-labelledby="f-key">
+    <div class="feature-text">
+      <h2 id="f-key">Find the key that fits</h2>
+      <p>Every track gets a detected key, shown as a note name and a Camelot code. <strong>KEY SYNC</strong> moves a deck by the smallest shift, within 6 semitones, that puts it in the same key as the other deck or a neighbor on the Camelot wheel.</p>
+      <p>The readout always shows the key you're hearing after the shift, not the one the track started in. In the library, keys are color-coded and the tracks that fit the playing deck are highlighted.</p>
+    </div>
+    <figure>
+      <div class="pan"><img src="/img/library.webp" width="1990" height="270" loading="lazy" alt="Library with two tracks: Around The World at 121.29 BPM in 9A (E minor), One More Time at 122.88 BPM in 10B (D major), with key match set to deck A."></div>
+      <figcaption>Search YouTube or paste a link. Each track shows its BPM and key once it's analyzed.</figcaption>
+    </figure>
+  </section>
+
+  <section class="feature feature-wide" aria-labelledby="f-beat">
+    <div class="feature-text">
+      <h2 id="f-beat">Lock the beat</h2>
+      <p>BPM and the beatgrid are detected when a track loads. <strong>SYNC</strong> matches the other deck's tempo, choosing half or double time when that's closer (a 70 BPM track syncs to 140), then lines the beats up.</p>
+      <p>The zoomed waveforms stack deck A over deck B on a shared playhead, colored by frequency band, so you can see the kicks agree before you bring the fader up.</p>
+    </div>
+    <figure>
+      <img src="/img/waves.webp" width="2704" height="300" loading="lazy" alt="Zoomed waveforms of deck A above deck B, beats aligned on a shared center playhead.">
+    </figure>
+  </section>
+
+  <section class="feature" aria-labelledby="f-play">
+    <div class="feature-text">
+      <h2 id="f-play">Cue, loop, jump</h2>
+      <p>The cue button works like a CDJ's: set the cue point while paused, tap it to go back, hold it to preview. Each track keeps <strong>8 hot cues</strong>. Beat loops run from ¼ to 32 beats, with loop in and out, halve and double, and beat jump by 1, 4 or 16 beats. Turn on quantize and all of it snaps to the grid.</p>
+      <p>Most of it is on the keyboard too: <span class="kbd">Z</span> and <span class="kbd">M</span> play, <span class="kbd">X</span> and <span class="kbd">N</span> cue, <span class="kbd">C</span> and <span class="kbd">B</span> sync.</p>
+    </div>
+    <figure>
+      <img src="/img/perform.webp" width="1040" height="260" loading="lazy" alt="Deck A performance controls: key lock, sync, key sync, quantize, cue and play, 8 hot cues, beat loop sizes and beat jump.">
+    </figure>
+  </section>
+
+  <section class="feature feature-tall" aria-labelledby="f-mix">
+    <div class="feature-text">
+      <h2 id="f-mix">A real mixer</h2>
+      <p>Trim, a 3-band isolator EQ with a kill on every band, and one filter knob that sweeps low-pass to the left and high-pass to the right. Channel faders, a crossfader with a smooth or sharp-cut curve, and a limiter on master so the output never clips.</p>
+      <p>Send either deck to <strong>headphones on a second output device</strong> to cue the next track, and record the master to your Music folder with one button.</p>
+    </div>
+    <figure>
+      <img src="/img/mixer.webp" width="590" height="900" loading="lazy" alt="Mixer: trim, high, mid and low EQ with kill buttons, filter, headphone cue, channel faders with meters, master, cue mix and cue volume, and the crossfader.">
+    </figure>
+  </section>
+
+  <section class="feature" aria-labelledby="f-yt">
+    <div class="feature-text">
+      <h2 id="f-yt">Anything on YouTube, nothing in the cloud</h2>
+      <p>Search YouTube from inside the app, or paste a video link or a whole playlist. YouTube DJ runs its own copy of yt-dlp on your Mac and keeps it up to date, so there's <strong>no account to sign in to and no server</strong> in between.</p>
+      <p>Audio is saved in its original format and never re-encoded. A new track is playable in a few seconds, and one you've played before loads straight from the cache.</p>
+    </div>
+    <div class="need">
+      <h3>What you need</h3>
+      <p>A Mac with Apple Silicon (M1 or later) running macOS 13 Ventura or newer.</p>
+      <p>The app is signed and notarized by Apple, so it opens like any other download.</p>
+      <a class="btn btn-quiet" href="https://github.com/codyhxyz/youtube-dj/releases/latest/download/YouTube-DJ-arm64.dmg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Download the .dmg
+      </a>
+    </div>
+  </section>
+</div>
+
+<section class="wrap faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">Questions</h2>
+  <div class="faq-list">
+    <details>
+      <summary>Which Macs does it run on?</summary>
+      <p>Macs with Apple Silicon (M1 and later) on macOS 13 Ventura or newer. There's no Intel, Windows or Linux version.</p>
+    </details>
+    <details>
+      <summary>Do I need a YouTube account or a subscription?</summary>
+      <p>No. The app finds and downloads audio with its own copy of yt-dlp, which it fetches from yt-dlp's official releases on first launch and updates daily. Nothing goes through a server of ours, and there's nothing to sign in to.</p>
+    </details>
+    <details>
+      <summary>How does it change pitch without changing tempo?</summary>
+      <p>Each deck runs Signalsmith Stretch, a phase-vocoder time stretcher, compiled to WebAssembly and running in an audio worklet. YouTube DJ adds exact transposition by resampling, so a pitch change is heard on the next audio block and lands within 0.005% of the target. Key and BPM detection run on your Mac too.</p>
+    </details>
+    <details>
+      <summary>What is a Camelot code?</summary>
+      <p>A way of writing musical keys so compatible ones are easy to spot. Each key is a number from 1 to 12 plus A for minor or B for major. Keys with the same number, or a number one apart with the same letter, mix well together. D major is 10B, and its relative minor, B minor, is 10A.</p>
+    </details>
+    <details>
+      <summary>Where are tracks and recordings saved?</summary>
+      <p>Downloaded audio is cached in <code>~/Library/Application Support/YouTube DJ/</code>, along with each track's analysis and hot cues. Recordings of your mix go to <code>~/Music/YouTube DJ/Recordings/</code>.</p>
+    </details>
+    <details>
+      <summary>Is it free?</summary>
+      <p>Yes, and open source. The code is on <a href="https://github.com/codyhxyz/youtube-dj">GitHub</a>.</p>
+    </details>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="oss" aria-labelledby="oss-title">
+    <svg viewBox="0 0 98 96" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z" fill="currentColor"/></svg>
+    <div>
+      <h2 id="oss-title">Free and open source</h2>
+      <p>Made for the love of the game. Read the code, file an issue, or send a pull request.</p>
+    </div>
+    <a class="btn btn-quiet" href="https://github.com/codyhxyz/youtube-dj">View on GitHub</a>
+  </section>
+
+  <section class="closer" aria-labelledby="closer-title">
+    <h2 id="closer-title">Pick two songs.</h2>
+    <a class="btn btn-primary" href="https://github.com/codyhxyz/youtube-dj/releases/latest/download/YouTube-DJ-arm64.dmg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      Download for Mac
+    </a>
+    <div class="req">Free. macOS 13 or later on Apple Silicon.</div>
+  </section>
+</div>
+</main>
+
+<footer class="wrap"><div class="foot">
+  <nav>
+    <a href="https://github.com/codyhxyz/youtube-dj">GitHub</a>
+    <a href="https://github.com/codyhxyz/youtube-dj/releases">Releases</a>
+    <a href="https://github.com/codyhxyz/youtube-dj/issues">Report a problem</a>
+  </nav>
+  <span>built by <a href="https://codyh.xyz">cody h</a></span>
+</div></footer>
+
+<script type="module" src="/demo.js"></script>
+</body>
+</html>
