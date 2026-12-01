@@ -67,9 +67,13 @@ async function searchAndLoad(query: string, deck: 'A' | 'B', title: RegExp): Pro
 
 test('search a YouTube track, load it on deck A, and it plays out loud', async () => {
   await searchAndLoad('daft punk one more time', 'A', /one more time/i);
+  // Real-track analysis: One More Time is ~122.9 BPM with a steady grid.
   const s = await deckState('A');
-  expect(s.analysis!.bpm!).toBeGreaterThan(121);
-  expect(s.analysis!.bpm!).toBeLessThan(125);
+  expect(s.analysis!.bpm!).toBeGreaterThan(122.4);
+  expect(s.analysis!.bpm!).toBeLessThan(123.4);
+  expect(s.analysis!.firstBeatSec!).toBeGreaterThan(4);
+  expect(s.analysis!.firstBeatSec!).toBeLessThan(5);
+  expect(s.analysis!.key!.confidence).toBeGreaterThan(0);
 
   await page.getByRole('region', { name: 'Deck A' }).getByRole('button', { name: 'Play' }).click();
   const p0 = await page.evaluate(() => window.__ytdjTest!.engine.decks.A.getPosition());

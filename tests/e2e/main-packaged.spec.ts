@@ -1,9 +1,8 @@
 // The packaged app (npm run dist) boots from its bundle location with no Homebrew on PATH, finds its
 // preload + renderer, can run a WASM AudioWorklet from a blob: module (what signalsmith-stretch
 // does), and downloads + serves a real track.
-// Run after `npm run dist`:
-//   YTDJ_PACKAGED_APP="dist/mac-arm64/YouTube DJ.app" npx playwright test tests/e2e/main-packaged.spec.ts
-// (or point it at "/Applications/YouTube DJ.app").
+// Run with `npm run test:packaged` (builds dist/, then runs this and app.spec.ts against the .app),
+// or point YTDJ_PACKAGED_APP at "/Applications/YouTube DJ.app".
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,7 +10,7 @@ import { join, resolve } from 'node:path';
 import type { ToolStatus } from '../../src/shared/types';
 
 const appPath = process.env.YTDJ_PACKAGED_APP;
-test.skip(!appPath, 'set YTDJ_PACKAGED_APP to a built "YouTube DJ.app"');
+if (!appPath) throw new Error('main-packaged.spec.ts needs YTDJ_PACKAGED_APP (use npm run test:packaged)');
 
 let app: ElectronApplication;
 let page: Page;

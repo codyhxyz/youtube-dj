@@ -1,7 +1,9 @@
 appId: xyz.codyh.youtubedj
 productName: YouTube DJ
+copyright: Copyright © 2026 Cody Hergenroeder
 directories:
   output: dist
+  buildResources: build
 files:
   - out/**
   - package.json
@@ -14,5 +16,16 @@ mac:
     - target: dir
       arch: [arm64]
   category: public.app-category.music
+  minimumSystemVersion: "13.0"
+  # Local builds are ad-hoc signed without the hardened runtime (ad-hoc + hardened fails library
+  # validation at launch). `npm run release` (scripts/release.sh) signs with Developer ID, turns the
+  # hardened runtime and notarization on, and staples the result.
   identity: "-"
   hardenedRuntime: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  notarize: false
+dmg:
+  # Stable name so https://github.com/codyhxyz/youtube-dj/releases/latest/download/YouTube-DJ-arm64.dmg always works.
+  artifactName: YouTube-DJ-arm64.${ext}
+  title: YouTube DJ

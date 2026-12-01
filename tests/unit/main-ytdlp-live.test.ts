@@ -1,5 +1,5 @@
 // Live integration check of the main-process yt-dlp layer against real GitHub + YouTube, outside
-// Electron. Opt-in because it downloads ~37 MB: YTDJ_LIVE=1 npx vitest run tests/unit/main-ytdlp-live.test.ts
+// Electron. Runs on every `npm test` (downloads ~37 MB): YouTube changes are exactly what breaks this app.
 import electronPath from 'electron';
 import { mkdtemp, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -11,9 +11,7 @@ import { challengeFailureLines } from '../../src/main/parse';
 import { run } from '../../src/main/proc';
 import { Ytdlp, ytdlpBaseArgs } from '../../src/main/ytdlp';
 
-const live = process.env.YTDJ_LIVE === '1';
-
-describe.runIf(live)('yt-dlp layer against real YouTube', () => {
+describe('yt-dlp layer against real YouTube', () => {
   it('installs yt-dlp, searches, resolves a playlist, downloads 251/140 with no challenge warnings', { timeout: 300_000 }, async () => {
     const userData = await mkdtemp(join(tmpdir(), 'ytdj-live-'));
     const jsRuntime = electronPath as unknown as string;
