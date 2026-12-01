@@ -5,6 +5,8 @@ directories:
 files:
   - out/**
   - package.json
+# The app binary doubles as yt-dlp's JS runtime (ELECTRON_RUN_AS_NODE=1, see README).
+# Do not flip the RunAsNode fuse off (electronFuses.runAsNode: false) or YouTube extraction breaks.
 mac:
   target:
     - target: dmg
