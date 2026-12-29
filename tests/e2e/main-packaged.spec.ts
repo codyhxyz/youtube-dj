@@ -23,7 +23,7 @@ test.beforeAll(async () => {
     args: [],
     cwd: tmpdir(),
     // Clean environment: no Homebrew, no node, no deno on PATH.
-    env: { HOME: process.env.HOME!, TMPDIR: process.env.TMPDIR ?? '/tmp', PATH: '/usr/bin:/bin:/usr/sbin:/sbin', YTDJ_USER_DATA: userData },
+    env: { HOME: process.env.HOME!, TMPDIR: process.env.TMPDIR ?? '/tmp', PATH: '/usr/bin:/bin:/usr/sbin:/sbin', YTDJ_HIDDEN: '1', YTDJ_USER_DATA: userData },
   });
   page = await app.firstWindow();
   page.on('pageerror', (e) => pageErrors.push(e.message));

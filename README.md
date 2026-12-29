@@ -134,7 +134,8 @@ end-to-end suite searches YouTube, loads tracks, plays them, syncs, and key-sync
 with key lock stays at 440 Hz.
 
 `YTDJ_USER_DATA=<dir>` runs the app with an isolated profile. `YTDJ_TEST=1` enables the renderer's
-test hooks, which ship disabled. The full design is in [`spec.md`](spec.md).
+test hooks, which ship disabled. `YTDJ_HIDDEN=1` runs with no window, Dock icon, focus, or sound; the
+tests set it, so you can keep working while they run. The full design is in [`spec.md`](spec.md).
 
 ## License
 

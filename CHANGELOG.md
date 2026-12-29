@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- **New app icon**, replacing the generic Electron one.
+- App tests now run hidden and muted, so they no longer open windows on your screen.
+
 ## 0.1.0
 
 First release of the from-scratch rebuild: a two-deck DJ app for macOS that mixes anything on YouTube.

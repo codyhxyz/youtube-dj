@@ -17,7 +17,7 @@ test.beforeAll(async () => {
   app = await electron.launch({
     args: [root],
     cwd: root,
-    env: { ...process.env, YTDJ_TEST: '1', YTDJ_USER_DATA: userData },
+    env: { ...process.env, YTDJ_TEST: '1', YTDJ_HIDDEN: '1', YTDJ_USER_DATA: userData },
   });
   page = await app.firstWindow();
   await page.waitForFunction(() => typeof window.ytdj?.search === 'function');
