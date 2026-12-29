@@ -9,7 +9,7 @@ export default defineConfig({
   testMatch: packaged ? ['app.spec.ts', 'main-packaged.spec.ts'] : ['*.spec.ts'],
   testIgnore: packaged ? [] : ['main-packaged.spec.ts'],
   timeout: 120_000,
-  // The packaged specs only need the network, so they run side by side; the dev suite measures audio timing.
-  workers: packaged ? 2 : 1,
+  // One at a time: parallel downloads trip YouTube's bot check, and the dev suite measures audio timing.
+  workers: 1,
   reporter: 'list',
 });
