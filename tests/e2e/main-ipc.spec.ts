@@ -15,7 +15,7 @@ test.beforeAll(async () => {
   execSync('npx electron-vite build', { cwd: root, stdio: 'inherit' });
   userData = mkdtempSync(join(tmpdir(), 'ytdj-e2e-main-'));
   app = await electron.launch({
-    args: [root],
+    args: ['--mute-audio', root],
     cwd: root,
     env: { ...process.env, YTDJ_TEST: '1', YTDJ_HIDDEN: '1', YTDJ_USER_DATA: userData },
   });

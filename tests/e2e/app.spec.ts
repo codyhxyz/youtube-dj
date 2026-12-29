@@ -21,11 +21,12 @@ test.beforeAll(async () => {
   if (packaged) {
     app = await electron.launch({
       executablePath: join(packaged, 'Contents/MacOS/YouTube DJ'),
+      args: ['--mute-audio'],
       env: { HOME: process.env.HOME!, TMPDIR: process.env.TMPDIR ?? '/tmp', PATH: '/usr/bin:/bin:/usr/sbin:/sbin', YTDJ_TEST: '1', YTDJ_HIDDEN: '1', YTDJ_USER_DATA: userData },
     });
   } else {
     execSync('npx electron-vite build', { cwd: root, stdio: 'inherit' });
-    app = await electron.launch({ args: [root], cwd: root, env: { ...process.env, YTDJ_TEST: '1', YTDJ_HIDDEN: '1', YTDJ_USER_DATA: userData } });
+    app = await electron.launch({ args: ['--mute-audio', root], cwd: root, env: { ...process.env, YTDJ_TEST: '1', YTDJ_HIDDEN: '1', YTDJ_USER_DATA: userData } });
   }
   page = await app.firstWindow();
   page.on('console', (m) => {

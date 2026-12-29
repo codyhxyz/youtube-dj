@@ -20,7 +20,7 @@ test.beforeAll(async () => {
   const userData = mkdtempSync(join(tmpdir(), 'ytdj-e2e-packaged-'));
   app = await electron.launch({
     executablePath: join(resolve(appPath!), 'Contents/MacOS/YouTube DJ'),
-    args: [],
+    args: ['--mute-audio'],
     cwd: tmpdir(),
     // Clean environment: no Homebrew, no node, no deno on PATH.
     env: { HOME: process.env.HOME!, TMPDIR: process.env.TMPDIR ?? '/tmp', PATH: '/usr/bin:/bin:/usr/sbin:/sbin', YTDJ_HIDDEN: '1', YTDJ_USER_DATA: userData },

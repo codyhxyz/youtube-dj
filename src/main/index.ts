@@ -13,7 +13,10 @@ if (process.env.YTDJ_USER_DATA) app.setPath('userData', process.env.YTDJ_USER_DA
 
 // Tests run the real app without touching the person at the Mac: no window, no Dock icon, no focus, no sound.
 const hidden = process.env.YTDJ_HIDDEN === '1';
-if (hidden) app.setActivationPolicy('accessory');
+if (hidden) {
+  app.setActivationPolicy('accessory');
+  app.commandLine.appendSwitch('mute-audio'); // zero volume, in case a stream ever opens
+}
 
 registerAudioSchemePrivileges();
 
@@ -49,7 +52,7 @@ function createWindow(): void {
       backgroundThrottling: false,
     },
   });
-  // Mutes only the output device; the audio graph still runs, so tests can measure it.
+  // Keeps the page from opening any speaker stream. The audio graph still runs, so tests can measure it.
   win.webContents.setAudioMuted(hidden);
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else void win.loadFile(join(import.meta.dirname, '../renderer/index.html'));
