@@ -24,6 +24,11 @@ print(f\"export APPLE_API_KEY='{c['private_key_path']}' APPLE_API_KEY_ID='{c['ke
 fi
 
 [[ -z "$(git status --porcelain)" ]] || { echo "Working tree is dirty; commit first" >&2; exit 1; }
+# GitHub's email privacy setting rejects the tag push (GH007) if this commit carries a private address.
+# Check now, not after the notarization wait.
+if git log -1 --format='%ae%n%ce' | grep -qv '@users\.noreply\.github\.com$'; then
+  echo "HEAD must use your GitHub no-reply email, or GitHub will reject the release tag" >&2; exit 1
+fi
 
 # notarytool exits 0 even when Apple rejects the upload, so check the status it reports.
 notarize() {
