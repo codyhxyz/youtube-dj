@@ -18,8 +18,8 @@ mac:
   category: public.app-category.music
   minimumSystemVersion: "13.0"
   # Local builds are ad-hoc signed without the hardened runtime (ad-hoc + hardened fails library
-  # validation at launch). `npm run release` (scripts/release.sh) turns the hardened runtime on, re-signs
-  # with Developer ID through Xcode, notarizes, and staples the result.
+  # validation at launch). Releases are built on Xcode Cloud (scripts/xcode-build.sh), which turns the
+  # hardened runtime on; scripts/release.sh then signs them with Developer ID, notarizes and staples.
   identity: "-"
   hardenedRuntime: false
   entitlements: build/entitlements.mac.plist

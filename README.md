@@ -125,7 +125,7 @@ npm run test:e2e       # Playwright against the real app and real YouTube, inclu
 npm run test:packaged  # builds the .app, then runs the e2e suite against it on a clean PATH
 npm run test:all       # all of the above
 npm run dist           # local ad-hoc-signed build → dist/mac-arm64/YouTube DJ.app
-npm run release        # Developer ID sign, notarize, staple, verify, test, publish a GitHub release
+npm run release        # Xcode Cloud builds origin/main; then sign, notarize, test, publish a GitHub release
 ```
 
 The tests hit real YouTube on purpose, because YouTube changing under the app is what breaks it. The
