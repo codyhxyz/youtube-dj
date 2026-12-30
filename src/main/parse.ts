@@ -182,6 +182,14 @@ export function challengeFailureLines(stderr: string): string[] {
   return stderr.split(/\r?\n/).filter((l) => CHALLENGE_FAILURE.test(l));
 }
 
+/** YouTube's "Sign in to confirm you're not a bot": a temporary block on this network, not a problem with the track. */
+export function isBotCheck(stderr: string): boolean {
+  return /Sign in to confirm you.re not a bot/.test(stderr);
+}
+
+export const BOT_CHECK_MESSAGE =
+  'YouTube is temporarily blocking this network because of too many requests. Wait a while, then try again. Tracks you already downloaded still play.';
+
 export const AUDIO_CONTENT_TYPES: Record<string, string> = {
   webm: 'audio/webm',
   weba: 'audio/webm',

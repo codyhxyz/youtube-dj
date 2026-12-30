@@ -5,9 +5,11 @@ import type { DownloadProgress, TrackMeta } from '@shared/types';
 import type { ToolPaths } from './binaries';
 import {
   AUDIO_CONTENT_TYPES,
+  BOT_CHECK_MESSAGE,
   DONE_TEMPLATE,
   PROGRESS_TEMPLATE,
   challengeFailureLines,
+  isBotCheck,
   isVideoId,
   mapInfoJson,
   parseDoneLine,
@@ -56,7 +58,11 @@ export class Ytdlp {
 
   private async exec(args: string[], onLine?: (line: string) => void): Promise<RunResult> {
     const tools = await this.opts.tools();
-    const res = await run(tools.ytdlpPath, [...ytdlpBaseArgs(tools, this.opts.ytdlpCacheDir), ...args], { onLine });
+    const res = await run(tools.ytdlpPath, [...ytdlpBaseArgs(tools, this.opts.ytdlpCacheDir), ...args], { onLine }).catch((e: Error) => {
+      if (!isBotCheck(e.message)) throw e;
+      console.warn(`[yt-dlp] ${args.at(-1)}:\n${e.message}`);
+      throw new Error(BOT_CHECK_MESSAGE);
+    });
     const failures = challengeFailureLines(res.stderr);
     if (failures.length) {
       throw new Error(`yt-dlp could not solve YouTube's JS challenges:\n${res.stderr.trim()}`);

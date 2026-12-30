@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- **Clearer message when YouTube blocks downloads.** YouTube sometimes turns away a network that has made many
+  requests. The app now says so and what to do, instead of showing a page of technical output.
+
 ## 0.1.1
 
 - **New app icon**, replacing the generic Electron one.
