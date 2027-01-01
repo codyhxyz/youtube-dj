@@ -66,6 +66,56 @@ async function searchAndLoad(query: string, deck: 'A' | 'B', title: RegExp): Pro
     .toBe(true);
 }
 
+const ONE_MORE_TIME = 'https://www.youtube.com/watch?v=FGBhQbmPwH8';
+const AROUND_THE_WORLD = 'https://youtu.be/K0HSD_i2DvA';
+
+/** What ⌘V does, without touching the real clipboard. */
+const paste = (selector: string, text: string) =>
+  page.evaluate(
+    ([sel, t]) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', t);
+      document.querySelector(sel)!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    },
+    [selector, text],
+  );
+const expectLoaded = (deck: 'A' | 'B', id: string) =>
+  expect.poll(() => deckState(deck).then((s) => s.trackId), { timeout: 90_000 }).toBe(id);
+
+test('clicking Open link puts the video on the empty deck', async () => {
+  const box = page.getByRole('textbox', { name: 'Search YouTube or paste a link' });
+  await box.fill(ONE_MORE_TIME);
+  await page.getByRole('button', { name: 'Open link' }).click();
+  await expect(box).toHaveValue('');
+  await expectLoaded('A', 'FGBhQbmPwH8');
+});
+
+test('pasting a link anywhere fills the other deck, then the queue, and never replaces a track', async () => {
+  await paste('body', AROUND_THE_WORLD);
+  await expectLoaded('B', 'K0HSD_i2DvA');
+  // Into a box that still holds an old search.
+  const box = page.getByRole('textbox', { name: 'Search YouTube or paste a link' });
+  await box.fill('old search');
+  await paste('.search input', AROUND_THE_WORLD);
+  await expect(page.getByRole('tab', { name: /Queue/ })).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
+  await expect(page.getByRole('region', { name: 'Library' }).locator('[draggable="true"]')).toHaveCount(1);
+  expect((await deckState('A')).trackId).toBe('FGBhQbmPwH8');
+  expect((await deckState('B')).trackId).toBe('K0HSD_i2DvA');
+});
+
+test('a link dropped on a deck loads there, and a bad one says so', async () => {
+  const drop = (link: string) =>
+    page.evaluate((l) => {
+      const data = new DataTransfer();
+      data.setData('text/uri-list', l);
+      document.querySelector('section.deck-A')!.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+    }, link);
+  await drop('https://example.com/song');
+  await expect(page.getByRole('region', { name: 'Deck A' }).getByRole('alert')).toContainText('Not a YouTube URL');
+  await drop(AROUND_THE_WORLD);
+  await expectLoaded('A', 'K0HSD_i2DvA');
+});
+
 test('search a YouTube track, load it on deck A, and it plays out loud', async () => {
   await searchAndLoad('daft punk one more time', 'A', /one more time/i);
   // Real-track analysis: One More Time is ~122.9 BPM with a steady grid.

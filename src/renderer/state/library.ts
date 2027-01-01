@@ -37,6 +37,12 @@ export function sortTracks(tracks: readonly CachedTrack[], key: SortKey, dir: So
   });
 }
 
+/** The first deck with nothing on it and nothing on the way (a failed load leaves a deck free), or null. */
+export function freeDeck(decks: Record<DeckId, { loaded: boolean }>, loads: Record<DeckId, { phase: string }>): DeckId | null {
+  const free = (d: DeckId) => !decks[d].loaded && (loads[d].phase === 'idle' || loads[d].phase === 'error');
+  return free('A') ? 'A' : free('B') ? 'B' : null;
+}
+
 export interface DeckSnapshot {
   playing: boolean;
   effectiveKey: MusicalKey | null;

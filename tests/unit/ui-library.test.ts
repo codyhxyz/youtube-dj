@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CachedTrack, MusicalKey } from '../../src/shared/types';
-import { referenceDeck, sortTracks } from '../../src/renderer/state/library';
+import { freeDeck, referenceDeck, sortTracks } from '../../src/renderer/state/library';
 
 const key = (camelot: string): MusicalKey => ({ tonic: 0, mode: camelot.endsWith('A') ? 'minor' : 'major', camelot, confidence: 1 });
 function track(id: string, title: string, addedAt: number, bpm: number | null, camelot: string | null): CachedTrack {
@@ -38,5 +38,20 @@ describe('referenceDeck', () => {
     expect(referenceDeck({ A: d(false), B: d(true) }, -1)).toBe('B');
     expect(referenceDeck({ A: d(true), B: d(true) }, 0)).toBe('A');
     expect(referenceDeck({ A: d(true), B: d(true) }, 0.3)).toBe('B');
+  });
+});
+
+describe('freeDeck', () => {
+  const pick = (a: [boolean, string], b: [boolean, string]) =>
+    freeDeck({ A: { loaded: a[0] }, B: { loaded: b[0] } }, { A: { phase: a[1] }, B: { phase: b[1] } });
+  it.each([
+    ['both empty', [false, 'idle'], [false, 'idle'], 'A'],
+    ['A loaded', [true, 'ready'], [false, 'idle'], 'B'],
+    ['A still downloading', [false, 'downloading'], [false, 'idle'], 'B'],
+    ['A failed with nothing on it', [false, 'error'], [true, 'ready'], 'A'],
+    ['A failed but keeps its old track', [true, 'error'], [true, 'ready'], null],
+    ['both loaded', [true, 'ready'], [true, 'ready'], null],
+  ] as [string, [boolean, string], [boolean, string], string | null][])('%s', (_name, a, b, want) => {
+    expect(pick(a, b)).toBe(want);
   });
 });

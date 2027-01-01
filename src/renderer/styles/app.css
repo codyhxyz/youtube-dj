@@ -1649,6 +1649,11 @@ button:disabled {
 
 .search-mode.mode-search {
   color: var(--text);
+  background: none;
+}
+
+button.search-mode:hover {
+  filter: brightness(1.15);
 }
 
 .tabs {

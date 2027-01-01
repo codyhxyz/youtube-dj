@@ -32,6 +32,7 @@ function DeckHeader({ id }: { id: DeckId }) {
   const s = useApp((st) => st.decks[id]);
   const load = useApp((st) => st.deckLoad[id]);
   const error = useApp((st) => st.deckErrors[id]);
+  const opening = useApp((st) => st.openingLink[id]);
   const dl = useApp((st) => (load.meta ? st.downloads[load.meta.id] : undefined));
   const elapsed = useRef<HTMLSpanElement>(null);
   const remaining = useRef<HTMLSpanElement>(null);
@@ -46,7 +47,8 @@ function DeckHeader({ id }: { id: DeckId }) {
 
   const meta = load.meta;
   let status: string | null = null;
-  if (load.phase === 'downloading') status = dl?.phase === 'downloading' ? `Downloading ${Math.round(dl.percent)}% ${formatSpeed(dl.speed)}` : 'Starting download…';
+  if (opening) status = 'Opening link…';
+  else if (load.phase === 'downloading') status = dl?.phase === 'downloading' ? `Downloading ${Math.round(dl.percent)}% ${formatSpeed(dl.speed)}` : 'Starting download…';
   else if (load.phase === 'decoding') status = 'Decoding…';
   else if (load.phase === 'analyzing') status = 'Analyzing beats and key…';
 
@@ -98,7 +100,7 @@ function DeckHeader({ id }: { id: DeckId }) {
                   </button>
                 </span>
               ) : (
-                `Search below, then press ${id} on a row or drag it here.`
+                (status ?? 'Paste a YouTube link (⌘V) or drop one here.')
               )}
             </div>
           </>

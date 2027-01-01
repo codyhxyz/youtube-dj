@@ -2,25 +2,60 @@
 import type { DeckId, Settings, TrackMeta } from '@shared/types';
 import { errorMessage, recordingFileName } from '../ui/format';
 import { classifyInput } from './input';
+import { freeDeck } from './library';
 import { ensureDownloaded, loadTrack } from './loader';
 import { services } from './services';
-import { useApp } from './store';
+import { setDeckError, useApp } from './store';
 
 let queryToken = 0;
 
+/** Searches, or opens a link: one video goes straight to a deck, a playlist is listed in Results. */
 export async function runQuery(text: string): Promise<void> {
   const kind = classifyInput(text);
   if (kind === 'empty') return;
   const { ytdj } = services();
   const token = ++queryToken;
-  useApp.setState({ searchBusy: true, searchError: null, tab: 'results', resultsQuery: text.trim() });
+  // A link replaces the old rows right away, so it's clear something is happening.
+  useApp.setState({ searchBusy: true, searchError: null, tab: 'results', resultsQuery: text.trim(), ...(kind === 'resolve' ? { results: [] } : {}) });
   try {
     const results = kind === 'resolve' ? await ytdj.resolve(text.trim()) : await ytdj.search(text.trim(), 25);
+    // Even if something newer was opened meanwhile, a pasted video still gets its deck.
+    if (kind === 'resolve' && results.length === 1) placeTrack(results[0]);
     if (token !== queryToken) return;
     useApp.setState({ results, searchBusy: false });
   } catch (e) {
     if (token !== queryToken) return;
     useApp.setState({ searchBusy: false, searchError: errorMessage(e), results: [] });
+  }
+}
+
+/** Loads into an empty deck. With both decks taken it goes to the queue, never over a loaded track. */
+function placeTrack(meta: TrackMeta): void {
+  const { decks, deckLoad } = useApp.getState();
+  const deck = freeDeck(decks, deckLoad);
+  if (deck) {
+    void loadTrack(deck, meta);
+    return;
+  }
+  addToQueue(meta);
+  useApp.setState({ tab: 'queue' });
+}
+
+/** A link dropped on a deck: one video loads there, a playlist is listed in Results. */
+export async function openLinkOnDeck(deck: DeckId, link: string): Promise<void> {
+  setDeckError(deck, null);
+  useApp.setState((s) => ({ openingLink: { ...s.openingLink, [deck]: true } }));
+  try {
+    const results = await services().ytdj.resolve(link);
+    if (results.length === 1) void loadTrack(deck, results[0]);
+    else {
+      queryToken++; // drop any search still running, so it can't replace this playlist
+      useApp.setState({ results, resultsQuery: link, searchBusy: false, searchError: null, tab: 'results' });
+    }
+  } catch (e) {
+    setDeckError(deck, `Couldn't open that link: ${errorMessage(e)}`);
+  } finally {
+    useApp.setState((s) => ({ openingLink: { ...s.openingLink, [deck]: false } }));
   }
 }
 

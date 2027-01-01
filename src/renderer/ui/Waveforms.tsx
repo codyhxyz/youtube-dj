@@ -38,7 +38,7 @@ function drawLane(ctx: CanvasRenderingContext2D, deck: Deck, top: number, w: num
 
   if (!s.loaded) {
     const load = useApp.getState().deckLoad[deck.id];
-    label(load.phase === 'error' ? `Deck ${deck.id}: load failed` : load.phase !== 'idle' ? `Loading ${load.meta?.title ?? ''}…` : `Deck ${deck.id} is empty. Drop a track here or press its load button.`);
+    label(load.phase === 'error' ? `Deck ${deck.id}: load failed` : load.phase !== 'idle' ? `Loading ${load.meta?.title ?? ''}…` : `Deck ${deck.id} is empty. Paste a YouTube link (⌘V) or drop one here.`);
     return;
   }
   const pos = deck.getPosition();

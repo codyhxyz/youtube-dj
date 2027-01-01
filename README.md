@@ -23,7 +23,7 @@ independent of tempo**. Put any two YouTube tracks in the same key and the same 
 
 ## Everything else a DJ needs
 
-- **Any YouTube track:** search, or paste a video link, youtu.be, Shorts, YouTube Music, or a whole playlist.
+- **Any YouTube track:** search, or press `⌘V` anywhere (or drop a link on a deck) to load a video link, youtu.be, Shorts, YouTube Music, or a whole playlist.
 - **BPM and beatgrid detection**, plus **SYNC**, which matches tempo (handling half and double time) and lines up the beats.
 - **Tempo** ±8 / ±16 / ±50%, nudge, and scrubbing or pitch-bending by dragging the waveform.
 - **CDJ-style cue**, 8 hot cues, beat loops from ¼ to 32 beats, loop in/out, halve and double, beat jump, and quantize.
