@@ -98,3 +98,35 @@ export interface ToolStatus {
   /** Human-readable error if not ready (shown in the UI verbatim). */
   error: string | null;
 }
+
+/** Where the embedded YouTube browser sits, in CSS pixels of the app window's page. */
+export interface BrowserBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** A video picked in the embedded browser. The title is the page's own text; the download brings the real metadata. */
+export interface PickedVideo {
+  id: string;
+  title: string;
+}
+
+export interface BrowserPick extends PickedVideo {
+  target: DeckId | 'queue';
+}
+
+export interface BrowserState {
+  /** '' until the browser is first shown. */
+  url: string;
+  loading: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  /** The video whose page is open, if any. */
+  video: PickedVideo | null;
+  /** Starts true, so a page never plays over the mix. */
+  muted: boolean;
+  /** Why the page failed to load, verbatim. */
+  error: string | null;
+}

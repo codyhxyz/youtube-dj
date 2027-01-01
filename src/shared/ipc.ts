@@ -1,5 +1,8 @@
 // The window.ytdj API (preload) and the IPC channel names it uses. See spec.md §3.1.
 import type {
+  BrowserBounds,
+  BrowserPick,
+  BrowserState,
   CachedTrack,
   DownloadProgress,
   Settings,
@@ -35,8 +38,28 @@ export interface YtdjApi {
   /** Force a yt-dlp update check now. */
   updateTools(): Promise<ToolStatus>;
 
+  /** The embedded YouTube browser: a native view that main lays over the page, above all HTML. */
+  browser: YtdjBrowserApi;
+
   /** True when launched with YTDJ_TEST=1 (enables window.__ytdjTest hooks in the renderer). */
   isTest: boolean;
+}
+
+export interface YtdjBrowserApi {
+  /** Shows the view at `bounds`, creating it and opening YouTube the first time. Call again to move it. */
+  show(bounds: BrowserBounds): Promise<void>;
+  /** Hides the view and pauses whatever it was playing. The page stays where it was. */
+  hide(): Promise<void>;
+  back(): Promise<void>;
+  forward(): Promise<void>;
+  reload(): Promise<void>;
+  /** YouTube's front page. */
+  home(): Promise<void>;
+  setMuted(muted: boolean): Promise<void>;
+  getState(): Promise<BrowserState>;
+  onState(cb: (s: BrowserState) => void): () => void;
+  /** The A / B / Queue buttons that the view shows over a video's thumbnail. */
+  onPick(cb: (p: BrowserPick) => void): () => void;
 }
 
 export const AUDIO_SCHEME = 'ytdj-audio';
@@ -56,6 +79,18 @@ export const IPC = {
   toolStatus: 'ytdj:tool-status',
   toolStatusChanged: 'ytdj:tool-status-changed',
   updateTools: 'ytdj:update-tools',
+  browserShow: 'ytdj:browser-show',
+  browserHide: 'ytdj:browser-hide',
+  browserBack: 'ytdj:browser-back',
+  browserForward: 'ytdj:browser-forward',
+  browserReload: 'ytdj:browser-reload',
+  browserHome: 'ytdj:browser-home',
+  browserSetMuted: 'ytdj:browser-set-muted',
+  browserGetState: 'ytdj:browser-get-state',
+  browserState: 'ytdj:browser-state',
+  browserPick: 'ytdj:browser-pick',
+  /** YouTube page preload → main. Main checks the sender and the id before passing it on as browserPick. */
+  browserPagePick: 'ytdj:browser-page-pick',
 } as const;
 
 declare global {
