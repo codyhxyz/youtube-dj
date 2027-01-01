@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { services } from '../state/services';
 import { useApp } from '../state/store';
 import { DeckPanel } from './DeckPanel';
+import { EssentialsMixer } from './Essentials';
 import { errorMessage } from './format';
 import { useKeyboard } from './keyboard';
 import { Library } from './Library';
@@ -43,14 +44,15 @@ function AudioGate() {
 export function App() {
   const search = useRef<HTMLInputElement>(null);
   useKeyboard(search);
+  const view = useApp((s) => s.settings.view);
   return (
-    <div className="app">
+    <div className={`app view-${view}`}>
       <TopBar />
       <ToolBanner />
       <Waveforms />
       <main className="stage">
         <DeckPanel id="A" />
-        <Mixer />
+        {view === 'pro' ? <Mixer /> : <EssentialsMixer />}
         <DeckPanel id="B" />
       </main>
       <Library ref={search} />

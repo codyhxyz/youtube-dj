@@ -3,6 +3,7 @@ import type { Settings } from '@shared/types';
 import { readJson, writeJsonAtomic } from './jsonfile';
 
 export const DEFAULT_SETTINGS: Settings = {
+  view: 'essentials',
   mainOutputDeviceId: 'default',
   cueOutputDeviceId: null,
   tempoRange: 16,

@@ -82,6 +82,11 @@ const paste = (selector: string, text: string) =>
 const expectLoaded = (deck: 'A' | 'B', id: string) =>
   expect.poll(() => deckState(deck).then((s) => s.trackId), { timeout: 90_000 }).toBe(id);
 
+const showView = async (view: 'Essentials' | 'Pro') => {
+  await page.getByRole('radio', { name: view }).click();
+  await expect(page.getByRole('radio', { name: view })).toBeChecked();
+};
+
 test('clicking Open link puts the video on the empty deck', async () => {
   const box = page.getByRole('textbox', { name: 'Search YouTube or paste a link' });
   await box.fill(ONE_MORE_TIME);
@@ -136,6 +141,7 @@ test('search a YouTube track, load it on deck A, and it plays out loud', async (
 });
 
 test('pitch buttons in the UI move the pitch while playing', async () => {
+  await showView('Pro');
   const deckA = page.getByRole('region', { name: 'Deck A' });
   await deckA.getByTitle('Up one semitone').click();
   await deckA.getByTitle('Up one semitone').click();
@@ -172,6 +178,30 @@ test('deck B: SYNC matches BPM and KEY SYNC lands on a compatible key', async ()
     console.log('broken thumbnails:', JSON.stringify(brokenThumbs));
     await page.screenshot({ path: process.env.YTDJ_SHOT });
   }
+});
+
+test('Essentials: Original and Match work, and Pro settings left on can be cleared', async () => {
+  const deckB = page.getByRole('region', { name: 'Deck B' });
+  await page.getByLabel('Kill Low B').click();
+  expect(await deckB.getByRole('button').count()).toBeGreaterThan(40);
+  await showView('Essentials');
+  expect((await page.evaluate(() => window.ytdj.getSettings())).view).toBe('essentials');
+
+  await expect(deckB.getByRole('status')).toContainText('EQ');
+  await deckB.getByRole('button', { name: 'Clear' }).click();
+  expect(await page.evaluate(() => window.__ytdjTest!.engine.mixer.getState().channels.B.eqLow)).toBe(0);
+  await expect(deckB.getByRole('button')).toHaveCount(5);
+
+  await deckB.getByRole('button', { name: 'Original' }).click();
+  expect(await deckState('B')).toMatchObject({ pitchSemis: 0, tempoPct: 0 });
+  await deckB.getByRole('button', { name: 'Pitch up' }).click();
+  expect((await deckState('B')).pitchSemis).toBe(1);
+
+  await deckB.getByRole('button', { name: 'Match A' }).click();
+  const a = await deckState('A');
+  const b = await deckState('B');
+  expect(Math.abs(b.effectiveBpm! - a.effectiveBpm!)).toBeLessThan(0.05);
+  expect(b.pitchSemis).not.toBe(1);
 });
 
 test('pitch proof inside the app: 440 Hz sine through the real engine', async () => {

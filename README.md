@@ -23,6 +23,7 @@ independent of tempo**. Put any two YouTube tracks in the same key and the same 
 
 ## Everything else a DJ needs
 
+- **Two views:** Essentials has five buttons per deck, including one-click **Match** for speed, beat and key. Pro has every control below.
 - **Any YouTube track:** search, or press `⌘V` anywhere (or drop a link on a deck) to load a video link, youtu.be, Shorts, YouTube Music, or a whole playlist.
 - **BPM and beatgrid detection**, plus **SYNC**, which matches tempo (handling half and double time) and lines up the beats.
 - **Tempo** ±8 / ±16 / ±50%, nudge, and scrubbing or pitch-bending by dragging the waveform.

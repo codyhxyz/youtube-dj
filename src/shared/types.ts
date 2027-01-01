@@ -70,7 +70,11 @@ export type TrackPatch = Partial<Pick<CachedTrack, 'analysis' | 'hotCues' | 'cue
 export type TempoRange = 8 | 16 | 50;
 export type CrossfaderCurve = 'smooth' | 'cut';
 
+/** How much of the app is on screen. */
+export type View = 'essentials' | 'pro';
+
 export interface Settings {
+  view: View;
   mainOutputDeviceId: string;
   cueOutputDeviceId: string | null;
   tempoRange: TempoRange;

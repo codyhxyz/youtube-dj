@@ -10,6 +10,7 @@ import { Fader } from './controls/Fader';
 import { HoldButton } from './controls/HoldButton';
 import { linearScale } from './controls/mapping';
 import { deckDropProps } from './dnd';
+import { EssentialsDeck } from './Essentials';
 import { formatBpm, formatPct, formatRemaining, formatSpeed, formatTime } from './format';
 import { useFrame } from './frame';
 import { Overview } from './Overview';
@@ -300,17 +301,24 @@ function Transport({ id }: { id: DeckId }) {
 export function DeckPanel({ id }: { id: DeckId }) {
   const [over, setOver] = useState(false);
   const playing = useApp((st) => st.decks[id].playing);
+  const view = useApp((st) => st.settings.view);
   const style = { '--deck': DECK_COLOR[id] } as CSSProperties;
   return (
     <section className={`deck deck-${id} ${over ? 'is-drop' : ''} ${playing ? 'is-playing' : ''}`} style={style} aria-label={`Deck ${id}`} {...deckDropProps(id, setOver)}>
       <DeckHeader id={id} />
       <Overview deck={id} />
-      <div className="deck-main">
-        <TempoColumn id={id} />
-        <PitchSection id={id} />
-      </div>
-      <PerformanceRow id={id} />
-      <Transport id={id} />
+      {view === 'pro' ? (
+        <>
+          <div className="deck-main">
+            <TempoColumn id={id} />
+            <PitchSection id={id} />
+          </div>
+          <PerformanceRow id={id} />
+          <Transport id={id} />
+        </>
+      ) : (
+        <EssentialsDeck id={id} />
+      )}
     </section>
   );
 }

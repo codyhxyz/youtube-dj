@@ -1,11 +1,30 @@
-// Top bar: wordmark, master meter + limiter lamp, REC, output devices, yt-dlp status.
+// Top bar: wordmark, view switch, master meter + limiter lamp, REC, output devices, yt-dlp status.
 import { useRef } from 'react';
-import { retryTools, setOutput, toggleRecording } from '../state/actions';
+import type { View } from '@shared/types';
+import { retryTools, setOutput, toggleRecording, updateSettings } from '../state/actions';
 import { services } from '../state/services';
 import { useApp } from '../state/store';
 import { formatTime } from './format';
 import { useFrame } from './frame';
 import { Meter } from './Meter';
+
+const VIEWS: [View, string, string][] = [
+  ['essentials', 'Essentials', 'Play, match, pitch, speed and volume'],
+  ['pro', 'Pro', 'Every control'],
+];
+
+function ViewSwitch() {
+  const view = useApp((s) => s.settings.view);
+  return (
+    <div className="seg views" role="radiogroup" aria-label="View">
+      {VIEWS.map(([v, label, title]) => (
+        <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'is-on' : ''} onClick={() => void updateSettings({ view: v })} title={title}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function MasterMeter() {
   const lamp = useRef<HTMLSpanElement>(null);
@@ -20,7 +39,7 @@ function MasterMeter() {
     <div className="master" title="Master output level (pre-limiter)">
       <span className="tb-label">Master</span>
       <Meter read={() => mixer.getMasterLevel().peak} orientation="horizontal" className="master-meter" segments={32} />
-      <span ref={lamp} className="limit-lamp">
+      <span ref={lamp} className="limit-lamp pro-only">
         Limit
       </span>
     </div>
@@ -78,7 +97,7 @@ function Outputs() {
           ))}
         </select>
       </label>
-      <label>
+      <label className="pro-only">
         <span className="tb-label">Cue</span>
         <select value={settings.cueOutputDeviceId ?? ''} onChange={(e) => void setOutput('cue', e.target.value || null)} aria-label="Headphone cue output device">
           <option value="">Off</option>
@@ -117,7 +136,7 @@ function ToolState() {
       </span>
     );
   return (
-    <span className="tool is-ok" title={`${tool.ytdlp.path ?? ''}\n${tool.jsRuntime.name ?? ''} ${tool.jsRuntime.version ?? ''}`}>
+    <span className="tool is-ok pro-only" title={`${tool.ytdlp.path ?? ''}\n${tool.jsRuntime.name ?? ''} ${tool.jsRuntime.version ?? ''}`}>
       <i className="dot" /> yt-dlp {tool.ytdlp.version}
       {tool.jsRuntime.name && <span className="tool-rt">{tool.jsRuntime.name}</span>}
     </span>
@@ -136,6 +155,7 @@ export function TopBar() {
         <span className="brand-name">YouTube DJ</span>
         {mock && <span className="mock-tag">Mock engine</span>}
       </div>
+      <ViewSwitch />
       <MasterMeter />
       <Recorder />
       <Outputs />

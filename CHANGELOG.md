@@ -2,6 +2,10 @@
 
 ## 0.1.3
 
+- **Two views, switched in the top bar.** **Essentials**, the new default, has five buttons per deck: Play, Match,
+  Original, and pitch down and up, plus the pitch strip and sliders for speed, volume and the crossfader. **Pro** has
+  every control, as before. If something set in Pro still changes the sound, Essentials says so and can clear it.
+- **Match** sets the speed, beat and key of one deck to the other in one click. **Original** undoes it.
 - **Paste a YouTube link anywhere with ⌘V and it goes on a deck.** It takes the empty deck. If both are taken it
   goes to the queue, so a paste never replaces a loaded track. Playlists are listed in Results.
 - **The "Open link" button works.** It looked like a button but did nothing when clicked.
