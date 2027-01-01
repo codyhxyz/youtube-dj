@@ -42,9 +42,11 @@ function AudioGate() {
 
 export function App() {
   const search = useRef<HTMLInputElement>(null);
+  const browsing = useApp((s) => s.tab === 'browse');
+  const tall = useApp((s) => s.tab === 'browse' && s.browseTall);
   useKeyboard(search);
   return (
-    <div className="app">
+    <div className={`app ${browsing ? 'is-browsing' : ''} ${tall ? 'is-tall' : ''}`}>
       <TopBar />
       <ToolBanner />
       <Waveforms />

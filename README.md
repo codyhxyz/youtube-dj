@@ -24,6 +24,7 @@ independent of tempo**. Put any two YouTube tracks in the same key and the same 
 ## Everything else a DJ needs
 
 - **Any YouTube track:** search, or paste a video link, youtu.be, Shorts, YouTube Music, or a whole playlist.
+- **Browse YouTube inside the app:** the real site in its own tab, with load buttons on video thumbnails.
 - **BPM and beatgrid detection**, plus **SYNC**, which matches tempo (handling half and double time) and lines up the beats.
 - **Tempo** ±8 / ±16 / ±50%, nudge, and scrubbing or pitch-bending by dragging the waveform.
 - **CDJ-style cue**, 8 hot cues, beat loops from ¼ to 32 beats, loop in/out, halve and double, beat jump, and quantize.
@@ -45,6 +46,15 @@ independent of tempo**. Put any two YouTube tracks in the same key and the same 
 | Crossfader | `←` / `→` | |
 | Search | `/` or `⌘F` | |
 
+### Browse YouTube
+
+Open the **Browse** tab and find a video as you would in a browser. Point at its thumbnail and press **A**, **B**
+or **Queue**, or open it and use **Load A**, **Load B** or **Queue** above the page.
+
+- YouTube covers the decks to make room. **Show decks** shrinks it; leaving the tab brings the decks back.
+- The page is muted so it can't play over your mix. **Page sound** turns it on for previewing.
+- After you click in the page, your keys go to YouTube. Click anywhere else in the app to get the deck shortcuts back.
+
 ## Install
 
 [Download the DMG](https://github.com/codyhxyz/youtube-dj/releases/latest/download/YouTube-DJ-arm64.dmg),
@@ -63,7 +73,8 @@ main process (Node)                          renderer (Chromium)
 ├─ managed yt-dlp, updated daily             ├─ AudioEngine: per deck, Signalsmith Stretch (WASM AudioWorklet)
 ├─ search / resolve / download (opus 251)    │  → trim → isolator EQ → filter → fader → crossfader → limiter
 ├─ library + settings (atomic JSON)          ├─ analysis Web Worker: band waveform, BPM + beatgrid, key
-└─ ytdj-audio:// protocol → cached audio     └─ React UI; waveforms and meters drawn on canvas each frame
+├─ ytdj-audio:// protocol → cached audio     │
+└─ Browse: youtube.com in a sandboxed view   └─ React UI; waveforms and meters drawn on canvas each frame
 ```
 
 1. A track you pick is downloaded once as the best audio YouTube offers (opus 251 or m4a 140, never
@@ -111,6 +122,7 @@ updates, which carry new solver versions, arrive through a daily `yt-dlp -U`. So
 | `~/Library/Application Support/YouTube DJ/bin/` | managed yt-dlp and its last update check |
 | `…/cache/<id>.webm` / `.m4a` | downloaded audio |
 | `…/library.json` | tracks with analysis, hot cues, and cue point |
+| `…/Partitions/youtube/` | the Browse tab's cookies and site data |
 | `…/settings.json` | output devices, tempo range, key-lock default, quantize, and crossfader curve |
 | `~/Music/YouTube DJ/Recordings/` | your recorded mixes |
 
@@ -131,7 +143,7 @@ npm run release        # Xcode Cloud builds origin/main; then sign, notarize, te
 The tests hit real YouTube on purpose, because YouTube changing under the app is what breaks it. The
 end-to-end suite searches YouTube, loads tracks, plays them, syncs, and key-syncs. Then it plays a
 440 Hz sine through the real engine and checks that +12 semitones measures 880 Hz, and that +50% tempo
-with key lock stays at 440 Hz.
+with key lock stays at 440 Hz. Another suite opens the Browse tab and loads videos by clicking in the real youtube.com.
 
 `YTDJ_USER_DATA=<dir>` runs the app with an isolated profile. `YTDJ_TEST=1` enables the renderer's
 test hooks, which ship disabled. `YTDJ_HIDDEN=1` runs with no window, Dock icon, focus, or sound; the

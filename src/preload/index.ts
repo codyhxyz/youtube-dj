@@ -1,7 +1,7 @@
 // Sandboxed preload: exposes window.ytdj (YtdjApi) over contextBridge. Only `electron` is requirable here.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import { AUDIO_SCHEME, IPC, type YtdjApi } from '@shared/ipc';
-import type { DownloadProgress, ToolStatus } from '@shared/types';
+import type { BrowserPick, BrowserState, DownloadProgress, ToolStatus } from '@shared/types';
 
 /** ipcRenderer.invoke, minus Electron's "Error invoking remote method '…': Error:" prefix so the UI shows the real message. */
 async function invoke<T>(channel: string, ...args: unknown[]): Promise<T> {
@@ -39,6 +39,19 @@ const api: YtdjApi = {
   toolStatus: () => invoke(IPC.toolStatus),
   onToolStatus: (cb) => subscribe<ToolStatus>(IPC.toolStatusChanged, cb),
   updateTools: () => invoke(IPC.updateTools),
+
+  browser: {
+    show: (bounds) => invoke(IPC.browserShow, bounds),
+    hide: () => invoke(IPC.browserHide),
+    back: () => invoke(IPC.browserBack),
+    forward: () => invoke(IPC.browserForward),
+    reload: () => invoke(IPC.browserReload),
+    home: () => invoke(IPC.browserHome),
+    setMuted: (muted) => invoke(IPC.browserSetMuted, muted),
+    getState: () => invoke(IPC.browserGetState),
+    onState: (cb) => subscribe<BrowserState>(IPC.browserState, cb),
+    onPick: (cb) => subscribe<BrowserPick>(IPC.browserPick, cb),
+  },
 
   isTest: process.env.YTDJ_TEST === '1',
 };

@@ -45,6 +45,10 @@ describe('yt-dlp layer against real YouTube', () => {
     console.log('download:', a.fileName, a.bytes, 'format', a.formatId, 'stderr:', JSON.stringify(a.stderr));
     expect(b).toBe(a);
     expect(['251', '140']).toContain(a.formatId);
+    console.log('metadata from the download run:', a.meta);
+    expect(a.meta).toMatchObject({ id, title: results[0].title, channel: results[0].channel });
+    expect(a.meta!.durationSec).toBeGreaterThan(60);
+    expect(a.meta!.thumbnailUrl).toMatch(/^https:/);
     expect(challengeFailureLines(a.stderr)).toEqual([]);
     expect(a.stderr.trim()).toBe('');
     expect((await stat(join(userData, 'cache', a.fileName))).size).toBe(a.bytes);

@@ -1,7 +1,8 @@
-import { app, BrowserWindow, session } from 'electron';
+import { app, BrowserWindow, nativeTheme, session } from 'electron';
 import { join } from 'node:path';
 import { IPC } from '@shared/ipc';
 import { Binaries } from './binaries';
+import { registerBrowser } from './browser';
 import { broadcast, registerIpc } from './ipc';
 import { Library } from './library';
 import { handleAudioProtocol, registerAudioSchemePrivileges } from './protocol';
@@ -17,6 +18,9 @@ if (hidden) {
   app.setActivationPolicy('accessory');
   app.commandLine.appendSwitch('mute-audio'); // zero volume, in case a stream ever opens
 }
+
+// The app is only dark. YouTube's page follows this, so it is dark too on a Mac in light mode.
+nativeTheme.themeSource = 'dark';
 
 registerAudioSchemePrivileges();
 
@@ -54,6 +58,7 @@ function createWindow(): void {
   });
   // Keeps the page from opening any speaker stream. The audio graph still runs, so tests can measure it.
   win.webContents.setAudioMuted(hidden);
+  registerBrowser(win, hidden);
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else void win.loadFile(join(import.meta.dirname, '../renderer/index.html'));
 }

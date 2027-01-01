@@ -50,6 +50,7 @@ These define "it works". Every one of them must be met; none is optional.
 │ library.ts   library.json: cached tracks, analysis, hot cues, cue point      │
 │ settings.ts  settings.json                                                   │
 │ protocol     ytdj-audio://track/<id>  → streams the cached file              │
+│ browser.ts   youtube.com in a native view over the Browse tab (§4.5)         │
 │ ipc.ts       implements YtdjApi (src/shared/ipc.ts)                          │
 └───────────────────────────────▲──────────────────────────────────────────────┘
                  contextBridge  │  window.ytdj : YtdjApi
@@ -70,8 +71,10 @@ recomputed because they're cheap and not persisted.
 ### 3.1 Contracts (source of truth: the files themselves)
 
 - `src/shared/types.ts`: `TrackMeta`, `CachedTrack`, `TrackAnalysis`, `MusicalKey`, `HotCue`,
-  `WaveformData`, `Settings`, `DownloadProgress`, `ToolStatus`.
+  `WaveformData`, `Settings`, `DownloadProgress`, `ToolStatus`, and for Browse `BrowserBounds`, `PickedVideo`,
+  `BrowserPick`, `BrowserState`.
 - `src/shared/ipc.ts`: the `YtdjApi` interface exposed as `window.ytdj`, plus the IPC channel names.
+  `ytdj.browser` (`YtdjBrowserApi`) drives the YouTube view.
 - `src/renderer/audio/api.ts`: the `AudioEngine` / `Deck` / `Mixer` interfaces and `DeckState`.
 - `src/renderer/analysis/api.ts`: `analyzeTrack(buffer) → Promise<{ waveform, analysis }>`.
 
@@ -99,6 +102,8 @@ Changing a contract means changing that file *and* every consumer. Don't fork a 
 - `download(id)`: `-f 251/140/bestaudio`, written into `userData/cache/<id>.<ext>`, with progress
   parsed from `--progress-template` / `--newline` and pushed as `DownloadProgress` events. Concurrent calls for
   the same id share one process. When it finishes, the track is added to the library and the `CachedTrack` is returned.
+  The same run prints the video's real metadata, which is what the library stores: a video picked in Browse comes
+  with only an id and the page's title. A run that prints no metadata fails.
 - No transcoding: Chromium decodes opus/webm and AAC/m4a natively.
 
 ### 4.3 Library and persistence
@@ -109,6 +114,20 @@ devices, tempo range, key-lock default, crossfader curve, and quantize.
 ### 4.4 Protocol
 `ytdj-audio://track/<id>` is registered as a privileged, fetch-able scheme and serves the cached file with the
 right content type. It returns 404 if the file isn't cached.
+
+### 4.5 YouTube browser
+- A `WebContentsView` laid over the Browse tab, created the first time the tab is opened. It paints above all HTML, so
+  the renderer sends its bounds (`show`) and hides it (`hide`) whenever something there has to be read or clicked.
+- The page is not trusted. It runs sandboxed in its own session (`persist:youtube`), is refused every permission, and
+  gets nothing from the preload. Every `ytdj:*` handler accepts only the app's own page. The one message the YouTube page can send is a
+  pick, whose sender, id and target main checks.
+- YouTube and Google's sign-in and consent pages open in the view. Every other link opens in the default browser.
+  A link or window opens only for a recent press in the view, one per press, and downloads are refused.
+- Loading a page never takes the keyboard, and a pick or leaving the tab gives it back, so the deck shortcuts keep working.
+- The preload (`src/preload/youtube.ts`) shows A / B / Queue over the thumbnail under the pointer. It recognises a
+  thumbnail as a video link of the right size and shape, not by YouTube's class names. If the page moves under the
+  pointer, the buttons go away, so they never sit on another video.
+- The page starts muted, and is always muted under `YTDJ_HIDDEN=1`. Hiding the view pauses its videos.
 
 ## 5. Audio engine (renderer, no React)
 
@@ -178,7 +197,7 @@ Everything must fit on a 1440×900 screen without scrolling the main view.
 │ SYNC · KEY SYNC · nudge    │ CUE   CUE          │                                     │
 │ CUE · PLAY · 8 hot cues    │ faders + VU meters │                                     │
 │ loop controls · beat jump  │ crossfader · master│                                     │
-├ Library: search box (search / paste URL or playlist) · Results | Collection | Queue   ┤
+├ Library: search box (search / paste URL) · Results | Collection | Queue | Browse      ┤
 │ rows: art · title · channel · duration · BPM · key(camelot, color-coded compat with   │
 │ the loaded decks) · [A] [B] load buttons · download progress · drag row onto a deck   │
 └───────────────────────────────────────────────────────────────────────────────────────┘
@@ -186,6 +205,10 @@ Everything must fit on a 1440×900 screen without scrolling the main view.
 - Knobs and faders support drag (vertical), wheel, double-click to reset, and shift for fine control. They show their value on hover/drag.
 - Pitch is visually first-class. Each deck has a large pitch readout (e.g. `+2.35 st`) and an effective key
   badge, and the Library highlights tracks that are key-compatible with the playing deck.
+- **Browse** shows youtube.com below a toolbar: back, forward, reload, home, the open video's title, Load A, Load B, Queue, page sound,
+  and size. By default it covers the decks and mixer, because the library strip is only ~200 px tall at 1440×900. The top bar
+  and zoomed waveforms stay. "Show decks" shrinks it to the strip, and leaving the tab brings the decks back. While the
+  decks are covered, the toolbar shows their download status, and their errors appear under it: failed loads with Retry, the rest with Dismiss.
 - Errors (download failed, yt-dlp missing, decode failed) appear inline where they happened, with
   the real message. Never fail silently.
 - Keyboard (no modifier needed unless the search box is focused, and Esc leaves search):
@@ -219,6 +242,9 @@ Everything must fit on a 1440×900 screen without scrolling the main view.
      dominant output frequency is 880 Hz ±2%, and with tempo +50% plus key lock it stays at 440 Hz ±2%. With
      key lock off and tempo +50%, it's ~660 Hz.
    - yt-dlp runs without challenge-solver warnings (check `ToolStatus` / captured stderr).
+   - **Browse:** in the real youtube.com, a trusted click on B over a thumbnail loads that video on deck B, and a video opened
+     in the page loads on deck A from the toolbar. The library then holds YouTube's own title and channel. The page is
+     muted, and leaving the tab hides and pauses it. `YTDJ_SHOT_DIR=<dir>` saves screenshots of the app and the view.
 3. `npm run dist` produces `YouTube DJ.app`, which is installed to `/Applications` and launched from
    there on a clean `PATH` (no Homebrew), and plays a track.
 4. A human-style smoke test: two tracks in, synced, key-synced, crossfaded, with the pitch knob swept while playing.
@@ -227,5 +253,6 @@ Everything must fit on a 1440×900 screen without scrolling the main view.
 Test hooks are exposed only when `YTDJ_TEST=1`. Production builds don't ship them.
 
 ## 9. Out of scope
-Windows/Linux, App Store distribution and notarization, video playback, streaming without
+Windows/Linux, App Store distribution, video on the decks (Browse plays YouTube's own page), streaming without
 downloading (the full buffer is needed for waveforms and analysis anyway), stem separation, and a hosted web version.
+In Browse: dragging videos out of the page, blocking ads, and posing as another browser.

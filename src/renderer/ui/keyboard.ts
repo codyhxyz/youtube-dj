@@ -41,7 +41,8 @@ export function useKeyboard(search: RefObject<HTMLInputElement | null>): void {
   useEffect(() => {
     const { engine } = services();
     const xf = { dir: 0 as -1 | 0 | 1, raf: 0, last: 0 };
-    const nudging = new Set<string>();
+    /** Cue and nudge keys that are down. */
+    const held = new Set<string>();
 
     const xfTick = (now: number) => {
       if (!xf.dir) return;
@@ -49,6 +50,13 @@ export function useKeyboard(search: RefObject<HTMLInputElement | null>): void {
       xf.last = now;
       engine.mixer.setCrossfader(heldStep(engine.mixer.getState().crossfader, xf.dir, dt, 1.6, -1, 1));
       xf.raf = requestAnimationFrame(xfTick);
+    };
+
+    const release = (code: string) => {
+      if (!held.delete(code)) return;
+      const { deck, kind } = KEYMAP[code];
+      if (kind === 'cue') engine.decks[deck].cueUp();
+      else engine.decks[deck].nudge(0);
     };
 
     const onDown = (e: KeyboardEvent) => {
@@ -80,6 +88,7 @@ export function useKeyboard(search: RefObject<HTMLInputElement | null>): void {
         case 'play':
           return deck.togglePlay();
         case 'cue':
+          held.add(e.code);
           return deck.cueDown();
         case 'sync':
           return deck.syncTo(other);
@@ -90,7 +99,7 @@ export function useKeyboard(search: RefObject<HTMLInputElement | null>): void {
         }
         case 'nudgeDown':
         case 'nudgeUp':
-          nudging.add(e.code);
+          held.add(e.code);
           return deck.nudge(a.kind === 'nudgeUp' ? 1 : -1);
         case 'hotcue':
           if (e.shiftKey) return deck.deleteHotCue(a.index);
@@ -103,17 +112,13 @@ export function useKeyboard(search: RefObject<HTMLInputElement | null>): void {
         if ((e.code === 'ArrowLeft' ? -1 : 1) === xf.dir) xf.dir = 0;
         return;
       }
-      const a = KEYMAP[e.code];
-      if (!a) return;
-      if (a.kind === 'cue') engine.decks[a.deck].cueUp();
-      if ((a.kind === 'nudgeDown' || a.kind === 'nudgeUp') && nudging.delete(e.code)) engine.decks[a.deck].nudge(0);
+      release(e.code);
     };
 
-    // Releasing keys while the window is in the background must still end holds.
+    // A key let go in another app, or in the YouTube view, never gets here, so end every hold now.
     const onBlur = () => {
       xf.dir = 0;
-      for (const code of nudging) engine.decks[KEYMAP[code].deck].nudge(0);
-      nudging.clear();
+      for (const code of held) release(code);
     };
 
     window.addEventListener('keydown', onDown);

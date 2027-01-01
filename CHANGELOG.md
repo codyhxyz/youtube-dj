@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- **Browse YouTube inside the app.** The new Browse tab is the real youtube.com. Point at a thumbnail and press A, B
+  or Queue to load it, or open it and use the buttons above the page.
+- Browse covers the decks to make room, and the waveforms stay in view. "Show decks" shrinks it.
+- YouTube's page is muted so it can't play over your mix. "Page sound" turns it on for previewing.
+- The app is always dark now, including its menus and YouTube's page, on Macs set to light mode.
+
 ## 0.1.2
 
 - **Clearer message when YouTube blocks downloads.** YouTube sometimes turns away a network that has made many

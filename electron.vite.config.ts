@@ -10,7 +10,12 @@ export default defineConfig({
   preload: {
     build: {
       outDir: 'out/preload',
-      lib: { entry: resolve('src/preload/index.ts'), formats: ['cjs'], fileName: () => 'index.cjs' },
+      // Sandboxed preloads can't require() a shared chunk, so each entry is bundled whole.
+      isolatedEntries: true,
+      rollupOptions: {
+        input: { index: resolve('src/preload/index.ts'), youtube: resolve('src/preload/youtube.ts') },
+        output: { format: 'cjs', entryFileNames: '[name].cjs' },
+      },
     },
     resolve: { alias: { '@shared': resolve('src/shared') } },
   },

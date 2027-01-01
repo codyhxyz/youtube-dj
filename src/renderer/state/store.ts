@@ -1,7 +1,7 @@
 // UI state (zustand). The audio engine stays the source of truth for transport; deck and mixer
 // snapshots here are mirrored from engine subscriptions so React can render them.
 import { create } from 'zustand';
-import type { CachedTrack, DeckId, DownloadProgress, Settings, ToolStatus, TrackMeta } from '@shared/types';
+import type { BrowserState, CachedTrack, DeckId, DownloadProgress, Settings, ToolStatus, TrackMeta } from '@shared/types';
 import type { DeckState, MixerState } from '../audio/api';
 import type { SortDir, SortKey } from './library';
 
@@ -13,7 +13,7 @@ export interface DeckLoad {
   error: string | null;
 }
 
-export type LibraryTab = 'results' | 'collection' | 'queue';
+export type LibraryTab = 'results' | 'collection' | 'queue' | 'browse';
 
 export interface RecordingUi {
   active: boolean;
@@ -48,6 +48,13 @@ export interface AppState {
   sort: { key: SortKey; dir: SortDir };
   downloads: Record<string, DownloadProgress>;
 
+  /** The embedded YouTube browser, mirrored from main. */
+  browser: BrowserState;
+  /** Why main could not show the browser's view. Page load errors are in browser.error. */
+  browserShowError: string | null;
+  /** Browse covers the decks and mixer; off, it fits the normal library strip. */
+  browseTall: boolean;
+
   tool: ToolStatus | null;
   toolBannerDismissed: boolean;
   settings: Settings;
@@ -77,6 +84,11 @@ export const useApp = create<AppState>(() => ({
   tab: 'results',
   sort: { key: 'added', dir: 'desc' },
   downloads: {},
+
+  // Seeded by bindServices(), like the decks.
+  browser: null as unknown as BrowserState,
+  browserShowError: null,
+  browseTall: true,
 
   tool: null,
   toolBannerDismissed: false,

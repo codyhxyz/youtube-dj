@@ -7,12 +7,14 @@ import {
   AUDIO_CONTENT_TYPES,
   BOT_CHECK_MESSAGE,
   DONE_TEMPLATE,
+  META_TEMPLATE,
   PROGRESS_TEMPLATE,
   challengeFailureLines,
   isBotCheck,
   isVideoId,
   mapInfoJson,
   parseDoneLine,
+  parseMetaOutput,
   parseProgressLine,
   parseYoutubeInput,
   playlistUrl,
@@ -37,6 +39,8 @@ export interface DownloadResult {
   bytes: number;
   /** yt-dlp format id that was downloaded; null when it was already cached. */
   formatId: string | null;
+  /** The video's real metadata; null when it was already cached, since yt-dlp didn't run. */
+  meta: TrackMeta | null;
   /** Full stderr of the yt-dlp run ('' when cached). */
   stderr: string;
 }
@@ -130,7 +134,7 @@ export class Ytdlp {
     const cached = await this.findCached(id);
     if (cached) {
       this.emit({ id, phase: 'done', percent: 100, speed: null });
-      return { id, ...cached, formatId: null, stderr: '' };
+      return { id, ...cached, formatId: null, meta: null, stderr: '' };
     }
     await mkdir(this.opts.cacheDir, { recursive: true });
     this.emit({ id, phase: 'queued', percent: 0, speed: null });
@@ -150,6 +154,8 @@ export class Ytdlp {
           PROGRESS_TEMPLATE,
           '--print',
           DONE_TEMPLATE,
+          '--print',
+          META_TEMPLATE,
           '--no-simulate',
           watchUrl(id),
         ],
@@ -172,9 +178,10 @@ export class Ytdlp {
         await rm(filePath, { force: true });
         throw new Error(`yt-dlp downloaded an unsupported container (format ${finished.formatId}): ${fileName}`);
       }
+      const meta = parseMetaOutput(res.stdout, id);
       const { size } = await stat(filePath);
       this.emit({ id, phase: 'done', percent: 100, speed: null });
-      return { id, fileName, bytes: size, formatId: finished.formatId, stderr: res.stderr };
+      return { id, fileName, bytes: size, formatId: finished.formatId, meta, stderr: res.stderr };
     } catch (e) {
       // Never leave a file behind that a later call would treat as a good cached download.
       const written = done as { filePath: string } | null;

@@ -1,4 +1,4 @@
-// Library: one input (search, or resolve a URL / playlist), tabs for Results / Collection / Queue.
+// Library: one input (search, or resolve a URL / playlist), tabs for Results / Collection / Queue / Browse.
 // Key cells light up when the track mixes with the playing deck's effective key.
 import { forwardRef, useMemo, useState, type CSSProperties } from 'react';
 import type { CachedTrack, DeckId, TrackMeta } from '@shared/types';
@@ -8,6 +8,7 @@ import { referenceDeck, sortTracks, type SortKey } from '../state/library';
 import { loadTrack } from '../state/loader';
 import { camelotColor, camelotCompat, camelotInk, keyName } from '../state/music';
 import { useApp, type LibraryTab } from '../state/store';
+import { Browse } from './Browse';
 import { startTrackDrag } from './dnd';
 import { formatBpm, formatDuration } from './format';
 import { DECK_COLOR } from './theme';
@@ -144,8 +145,8 @@ export const Library = forwardRef<HTMLInputElement>(function Library(_props, inp
     else body = results.map((m) => <Row key={m.id} meta={m} cached={library[m.id]} refKey={refKey} />);
   } else if (tab === 'collection') {
     body = collection.length ? collection.map((t) => <Row key={t.id} meta={t} cached={t} refKey={refKey} />) : <div className="lib-empty">Tracks you load are kept here, with their BPM, key and cues.</div>;
-  } else {
-    body = queue.length ? queue.map((m, i) => <Row key={m.id} meta={m} cached={library[m.id]} refKey={refKey} inQueue={{ index: i, count: queue.length }} />) : <div className="lib-empty">Queue tracks from Results or Collection. They download in the background.</div>;
+  } else if (tab === 'queue') {
+    body = queue.length ? queue.map((m, i) => <Row key={m.id} meta={library[m.id] ?? m} cached={library[m.id]} refKey={refKey} inQueue={{ index: i, count: queue.length }} />) : <div className="lib-empty">Queue tracks from Results, Collection or Browse. They download in the background.</div>;
   }
 
   return (
@@ -185,6 +186,9 @@ export const Library = forwardRef<HTMLInputElement>(function Library(_props, inp
           <button type="button" role="tab" aria-selected={tab === 'queue'} onClick={() => setTab('queue')}>
             Queue <span>{queue.length}</span>
           </button>
+          <button type="button" role="tab" aria-selected={tab === 'browse'} onClick={() => setTab('browse')}>
+            Browse
+          </button>
         </div>
         {tab === 'collection' && (
           <div className="seg sorts" role="group" aria-label="Sort collection">
@@ -207,31 +211,39 @@ export const Library = forwardRef<HTMLInputElement>(function Library(_props, inp
           </div>
         )}
         {tab === 'results' && resultsQuery && <span className="lib-query">“{resultsQuery}”</span>}
-        <div className="keymatch" title="Keys that mix with the playing deck are highlighted">
-          {ref && refKey ? (
-            <>
-              <span>Key match</span>
-              <i style={{ background: DECK_COLOR[ref] }}>{ref}</i>
-              <b style={{ background: camelotColor(refKey), color: camelotInk(refKey) }}>{refKey}</b>
-            </>
-          ) : (
-            <span className="dim">Key match shows when a deck plays</span>
-          )}
-        </div>
+        {tab !== 'browse' && (
+          <div className="keymatch" title="Keys that mix with the playing deck are highlighted">
+            {ref && refKey ? (
+              <>
+                <span>Key match</span>
+                <i style={{ background: DECK_COLOR[ref] }}>{ref}</i>
+                <b style={{ background: camelotColor(refKey), color: camelotInk(refKey) }}>{refKey}</b>
+              </>
+            ) : (
+              <span className="dim">Key match shows when a deck plays</span>
+            )}
+          </div>
+        )}
       </div>
-      <div className="lib-head" role="row">
-        <span />
-        <span>Title</span>
-        <span>Channel</span>
-        <span className="r">Time</span>
-        <span className="r">BPM</span>
-        <span>Key</span>
-        <span />
-        <span />
-      </div>
-      <div className="lib-list" role="table">
-        {body}
-      </div>
+      {tab === 'browse' ? (
+        <Browse />
+      ) : (
+        <>
+          <div className="lib-head" role="row">
+            <span />
+            <span>Title</span>
+            <span>Channel</span>
+            <span className="r">Time</span>
+            <span className="r">BPM</span>
+            <span>Key</span>
+            <span />
+            <span />
+          </div>
+          <div className="lib-list" role="table">
+            {body}
+          </div>
+        </>
+      )}
     </section>
   );
 });

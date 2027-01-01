@@ -1,7 +1,7 @@
 // Connects the services to the store: engine subscriptions, IPC events, settings, library, test hooks.
 import type { DeckId } from '@shared/types';
 import { errorMessage } from '../ui/format';
-import { refreshOutputs } from './actions';
+import { pickVideo, refreshOutputs } from './actions';
 import { watchDeckPersistence } from './loader';
 import { services } from './services';
 import { setDeckError, useApp } from './store';
@@ -29,9 +29,11 @@ export async function bindServices(): Promise<void> {
 
   ytdj.onDownloadProgress((p) => useApp.setState((s) => ({ downloads: { ...s.downloads, [p.id]: p } })));
   ytdj.onToolStatus((tool) => useApp.setState({ tool, toolBannerDismissed: false }));
+  ytdj.browser.onState((browser) => useApp.setState({ browser }));
+  ytdj.browser.onPick(({ target, ...video }) => pickVideo(video, target));
 
-  const [settings, library, tool] = await Promise.all([ytdj.getSettings(), ytdj.listLibrary(), ytdj.toolStatus()]);
-  useApp.setState({ settings, tool, library: Object.fromEntries(library.map((t) => [t.id, t])) });
+  const [settings, library, tool, browser] = await Promise.all([ytdj.getSettings(), ytdj.listLibrary(), ytdj.toolStatus(), ytdj.browser.getState()]);
+  useApp.setState({ settings, tool, browser, library: Object.fromEntries(library.map((t) => [t.id, t])) });
 
   for (const d of DECKS) {
     engine.decks[d].setTempoRange(settings.tempoRange);

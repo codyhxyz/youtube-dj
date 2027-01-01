@@ -1,8 +1,9 @@
 // Dev-only harness: a fake engine, analysis and ytdj so the UI can be built and screenshotted in a
 // plain browser. Selected only by `?mock=1` on the dev server (main.tsx gates it on import.meta.env.DEV).
 // The real app never reaches this file.
-import type { YtdjApi } from '@shared/ipc';
+import type { YtdjApi, YtdjBrowserApi } from '@shared/ipc';
 import type {
+  BrowserState,
   CachedTrack,
   CrossfaderCurve,
   DeckId,
@@ -492,6 +493,46 @@ const mockAnalyze: AnalyzeTrackProgressive = async (buffer, onWaveform, opts) =>
   return { waveform, analysis: analysisOf(trackFor(id)) };
 };
 
+// ---------- YouTube browser ----------
+/** Toolbar state only; there is no page. It opens on a video, and ?browse=error makes the first load fail. */
+function createMockBrowser(): YtdjBrowserApi {
+  const listeners = new Set<(s: BrowserState) => void>();
+  const { id, title } = CATALOG[21].meta;
+  const watch = { url: `https://www.youtube.com/watch?v=${id}`, video: { id, title }, canGoBack: true, canGoForward: false };
+  const front = { url: 'https://www.youtube.com/', video: null, canGoBack: false, canGoForward: true };
+  let failNext = new URLSearchParams(location.search).get('browse') === 'error';
+  let state: BrowserState = { url: '', loading: false, canGoBack: false, canGoForward: false, video: null, muted: true, error: null };
+  const set = (patch: Partial<BrowserState>) => {
+    state = { ...state, ...patch };
+    listeners.forEach((l) => l(state));
+  };
+  const open = async (page: Partial<BrowserState>) => {
+    set({ loading: true, error: null });
+    await wait(400);
+    set(failNext ? { loading: false, error: 'ERR_INTERNET_DISCONNECTED (-106) loading https://www.youtube.com/' } : { loading: false, ...page });
+    failNext = false;
+  };
+  return {
+    async show() {
+      if (!state.url && !state.loading && !state.error) void open(watch);
+    },
+    async hide() {},
+    back: () => open(front),
+    forward: () => open(watch),
+    reload: () => open(state.url ? {} : watch),
+    home: () => open({ ...front, canGoBack: true, canGoForward: false }),
+    async setMuted(muted) {
+      set({ muted });
+    },
+    getState: async () => state,
+    onState(cb) {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    onPick: () => () => {},
+  };
+}
+
 // ---------- ytdj ----------
 function createMockYtdj(): YtdjApi {
   const params = new URLSearchParams(location.search);
@@ -528,6 +569,7 @@ function createMockYtdj(): YtdjApi {
 
   return {
     isTest: false,
+    browser: createMockBrowser(),
     async search(q, limit = 20) {
       await wait(350);
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -560,7 +602,8 @@ function createMockYtdj(): YtdjApi {
           }
         }
         emit({ id: meta.id, phase: 'done', percent: 100, speed: null });
-        return cache(meta, false, 0);
+        // Like the real one, the download's own metadata wins over what the caller passed.
+        return cache(trackFor(meta.id).meta, false, 0);
       })();
       inflight.set(meta.id, p);
       p.finally(() => inflight.delete(meta.id)).catch(() => {});

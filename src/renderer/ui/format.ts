@@ -1,4 +1,6 @@
 // Pure display formatting. Uses the typographic minus (U+2212) for negative values in readouts.
+import type { DownloadProgress } from '@shared/types';
+import type { LoadPhase } from '../state/store';
 
 export const MINUS = '−';
 
@@ -77,6 +79,14 @@ export function formatSpeed(bytesPerSec: number | null): string {
   if (bytesPerSec == null) return '';
   if (bytesPerSec > 1e6) return `${(bytesPerSec / 1e6).toFixed(1)} MB/s`;
   return `${Math.round(bytesPerSec / 1e3)} kB/s`;
+}
+
+/** What a deck is doing while a track loads, or null when it isn't loading. */
+export function loadStatus(phase: LoadPhase, dl: DownloadProgress | undefined): string | null {
+  if (phase === 'downloading') return dl?.phase === 'downloading' ? `Downloading ${Math.round(dl.percent)}% ${formatSpeed(dl.speed)}` : 'Starting download…';
+  if (phase === 'decoding') return 'Decoding…';
+  if (phase === 'analyzing') return 'Analyzing beats and key…';
+  return null;
 }
 
 /** Recording file name from a local date: "2026-12-01 21.04.33.webm" (no colons, Finder-friendly). */

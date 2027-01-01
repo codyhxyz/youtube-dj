@@ -80,6 +80,9 @@ export const PROGRESS_TEMPLATE =
 export const DONE_PREFIX = 'ytdj-done';
 /** `--print after_move:…` template: format id, then the final path (which may contain spaces). */
 export const DONE_TEMPLATE = `after_move:${DONE_PREFIX} %(format_id)s %(filepath)s`;
+export const META_PREFIX = 'ytdj-meta';
+/** `--print after_move:…` template: the YtEntry fields as JSON. yt-dlp escapes non-ASCII, so it is always one line. */
+export const META_TEMPLATE = `after_move:${META_PREFIX} %(.{id,title,channel,uploader,duration,thumbnail,thumbnails})j`;
 
 export interface ProgressLine {
   status: string;
@@ -152,6 +155,15 @@ export function entryToMeta(e: YtEntry): TrackMeta | null {
     thumbnailUrl: pickThumbnail(e),
     url: watchUrl(e.id),
   };
+}
+
+/** The META_TEMPLATE line in a download's stdout. Throws when it is missing or is not about `id`. */
+export function parseMetaOutput(stdout: string, id: string): TrackMeta {
+  const line = stdout.split('\n').find((l) => l.startsWith(`${META_PREFIX} `));
+  if (!line) throw new Error(`yt-dlp finished without reporting metadata for ${id}`);
+  const meta = entryToMeta(JSON.parse(line.slice(META_PREFIX.length)) as YtEntry);
+  if (meta?.id !== id) throw new Error(`yt-dlp reported metadata for another video than ${id}: ${line}`);
+  return meta;
 }
 
 /** Map `yt-dlp -J` output (a playlist/search with entries, or a single video) to TrackMeta[]. */

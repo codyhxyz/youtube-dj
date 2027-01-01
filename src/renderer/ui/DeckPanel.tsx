@@ -10,7 +10,7 @@ import { Fader } from './controls/Fader';
 import { HoldButton } from './controls/HoldButton';
 import { linearScale } from './controls/mapping';
 import { deckDropProps } from './dnd';
-import { formatBpm, formatPct, formatRemaining, formatSpeed, formatTime } from './format';
+import { formatBpm, formatPct, formatRemaining, formatTime, loadStatus } from './format';
 import { useFrame } from './frame';
 import { Overview } from './Overview';
 import { PitchSection } from './PitchSection';
@@ -45,10 +45,7 @@ function DeckHeader({ id }: { id: DeckId }) {
   });
 
   const meta = load.meta;
-  let status: string | null = null;
-  if (load.phase === 'downloading') status = dl?.phase === 'downloading' ? `Downloading ${Math.round(dl.percent)}% ${formatSpeed(dl.speed)}` : 'Starting download…';
-  else if (load.phase === 'decoding') status = 'Decoding…';
-  else if (load.phase === 'analyzing') status = 'Analyzing beats and key…';
+  const status = loadStatus(load.phase, dl);
 
   return (
     <header className="deck-head">

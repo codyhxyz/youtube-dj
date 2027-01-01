@@ -1,6 +1,7 @@
 // UI actions that span the store and the services: search/resolve, queue, settings, recording, outputs.
-import type { DeckId, Settings, TrackMeta } from '@shared/types';
+import type { DeckId, PickedVideo, Settings, TrackMeta } from '@shared/types';
 import { errorMessage, recordingFileName } from '../ui/format';
+import { pickedTrack } from './browser';
 import { classifyInput } from './input';
 import { ensureDownloaded, loadTrack } from './loader';
 import { services } from './services';
@@ -32,6 +33,13 @@ export function addToQueue(meta: TrackMeta): void {
   if (!s.library[meta.id]) ensureDownloaded(meta).catch(() => {});
 }
 
+/** A video picked in the YouTube browser. */
+export function pickVideo(video: PickedVideo, target: DeckId | 'queue'): void {
+  const meta = pickedTrack(useApp.getState().library, video);
+  if (target === 'queue') addToQueue(meta);
+  else void loadTrack(target, meta);
+}
+
 export function removeFromQueue(id: string): void {
   useApp.setState((s) => ({ queue: s.queue.filter((q) => q.id !== id) }));
 }
@@ -49,10 +57,11 @@ export function moveInQueue(id: string, dir: -1 | 1): void {
 
 /** Loads the first queued track into the deck and removes it from the queue. */
 export function loadNext(deck: DeckId): void {
-  const next = useApp.getState().queue[0];
+  const { queue, library } = useApp.getState();
+  const next = queue[0];
   if (!next) return;
   removeFromQueue(next.id);
-  void loadTrack(deck, next);
+  void loadTrack(deck, library[next.id] ?? next);
 }
 
 export async function updateSettings(patch: Partial<Settings>): Promise<void> {
