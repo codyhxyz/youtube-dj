@@ -27,10 +27,11 @@ function NavButton({ label, onClick, disabled, children }: { label: string; onCl
 function DeckStatus({ id }: { id: DeckId }) {
   const load = useApp((s) => s.deckLoad[id]);
   const dl = useApp((s) => (load.meta ? s.downloads[load.meta.id] : undefined));
-  const status = loadStatus(load.phase, dl);
+  const opening = useApp((s) => s.openingLink[id]);
+  const status = opening ? 'Opening link…' : loadStatus(load.phase, dl);
   if (!status) return null;
   return (
-    <span className="browse-status" style={deckVar(id)} title={load.meta?.title}>
+    <span className="browse-status" style={deckVar(id)} title={opening ? undefined : load.meta?.title}>
       <b>{id}</b> {status}
     </span>
   );

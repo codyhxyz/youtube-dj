@@ -57,7 +57,7 @@ test('media permission: output devices have labels and setSinkId works without g
 
 test('settings defaults round-trip', async () => {
   const s = await page.evaluate(() => window.ytdj.getSettings());
-  expect(s).toMatchObject({ mainOutputDeviceId: 'default', tempoRange: 16, keyLockDefault: true, quantize: true, crossfaderCurve: 'smooth' });
+  expect(s).toMatchObject({ view: 'essentials', mainOutputDeviceId: 'default', tempoRange: 16, keyLockDefault: true, quantize: true, crossfaderCurve: 'smooth' });
   const next = await page.evaluate(() => window.ytdj.setSettings({ tempoRange: 8 }));
   expect(next.tempoRange).toBe(8);
 });

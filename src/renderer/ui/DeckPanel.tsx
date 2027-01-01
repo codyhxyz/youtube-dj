@@ -10,6 +10,7 @@ import { Fader } from './controls/Fader';
 import { HoldButton } from './controls/HoldButton';
 import { linearScale } from './controls/mapping';
 import { deckDropProps } from './dnd';
+import { EssentialsDeck } from './Essentials';
 import { formatBpm, formatPct, formatRemaining, formatTime, loadStatus } from './format';
 import { useFrame } from './frame';
 import { Overview } from './Overview';
@@ -32,6 +33,7 @@ function DeckHeader({ id }: { id: DeckId }) {
   const s = useApp((st) => st.decks[id]);
   const load = useApp((st) => st.deckLoad[id]);
   const error = useApp((st) => st.deckErrors[id]);
+  const opening = useApp((st) => st.openingLink[id]);
   const dl = useApp((st) => (load.meta ? st.downloads[load.meta.id] : undefined));
   const elapsed = useRef<HTMLSpanElement>(null);
   const remaining = useRef<HTMLSpanElement>(null);
@@ -45,7 +47,7 @@ function DeckHeader({ id }: { id: DeckId }) {
   });
 
   const meta = load.meta;
-  const status = loadStatus(load.phase, dl);
+  const status = opening ? 'Opening link…' : loadStatus(load.phase, dl);
 
   return (
     <header className="deck-head">
@@ -95,7 +97,7 @@ function DeckHeader({ id }: { id: DeckId }) {
                   </button>
                 </span>
               ) : (
-                `Search below, then press ${id} on a row or drag it here.`
+                (status ?? 'Paste a YouTube link (⌘V) or drop one here.')
               )}
             </div>
           </>
@@ -295,17 +297,24 @@ function Transport({ id }: { id: DeckId }) {
 export function DeckPanel({ id }: { id: DeckId }) {
   const [over, setOver] = useState(false);
   const playing = useApp((st) => st.decks[id].playing);
+  const view = useApp((st) => st.settings.view);
   const style = { '--deck': DECK_COLOR[id] } as CSSProperties;
   return (
     <section className={`deck deck-${id} ${over ? 'is-drop' : ''} ${playing ? 'is-playing' : ''}`} style={style} aria-label={`Deck ${id}`} {...deckDropProps(id, setOver)}>
       <DeckHeader id={id} />
       <Overview deck={id} />
-      <div className="deck-main">
-        <TempoColumn id={id} />
-        <PitchSection id={id} />
-      </div>
-      <PerformanceRow id={id} />
-      <Transport id={id} />
+      {view === 'pro' ? (
+        <>
+          <div className="deck-main">
+            <TempoColumn id={id} />
+            <PitchSection id={id} />
+          </div>
+          <PerformanceRow id={id} />
+          <Transport id={id} />
+        </>
+      ) : (
+        <EssentialsDeck id={id} />
+      )}
     </section>
   );
 }

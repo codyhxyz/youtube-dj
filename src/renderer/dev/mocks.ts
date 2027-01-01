@@ -402,7 +402,7 @@ class MockMixer implements Mixer {
   levels: () => number = () => 0;
   constructor() {
     const ch = (): ChannelParams => ({ trim: 0, eqHigh: 0, eqMid: 0, eqLow: 0, filter: 0, fader: 0.8, cue: false });
-    this.s = { channels: { A: ch(), B: ch() }, crossfader: 0, curve: 'smooth', master: 0.8, cueMix: 0.5, cueVolume: 0.7 };
+    this.s = { channels: { A: ch(), B: ch() }, crossfader: 0, curve: 'smooth', master: 1, cueMix: 0.5, cueVolume: 0.7 };
   }
   private emit(patch: Partial<MixerState>) {
     this.s = { ...this.s, ...patch };
@@ -558,7 +558,7 @@ function createMockYtdj(): YtdjApi {
   };
   CATALOG.slice(0, 14).forEach((t, i) => i !== 7 && cache(t.meta, true, i * 1.5));
 
-  let settings: Settings = { mainOutputDeviceId: 'default', cueOutputDeviceId: null, tempoRange: 8, keyLockDefault: true, quantize: true, crossfaderCurve: 'smooth', midiMappings: {} };
+  let settings: Settings = { view: 'essentials', mainOutputDeviceId: 'default', cueOutputDeviceId: null, tempoRange: 8, keyLockDefault: true, quantize: true, crossfaderCurve: 'smooth', midiMappings: {} };
   const toolMode = params.get('tool');
   const tool: ToolStatus = {
     ytdlp: { path: '~/Library/Application Support/YouTube DJ/bin/yt-dlp', version: toolMode === 'error' ? null : '2026.11.20', lastUpdateCheck: Date.now() - 3600_000, updating: toolMode === 'updating' },

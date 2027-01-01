@@ -1,6 +1,6 @@
 // Library: one input (search, or resolve a URL / playlist), tabs for Results / Collection / Queue / Browse.
 // Key cells light up when the track mixes with the playing deck's effective key.
-import { forwardRef, useMemo, useState, type CSSProperties } from 'react';
+import { forwardRef, useEffect, useMemo, useState, type CSSProperties, type RefObject } from 'react';
 import type { CachedTrack, DeckId, TrackMeta } from '@shared/types';
 import { addToQueue, loadNext, moveInQueue, removeFromQueue, runQuery } from '../state/actions';
 import { classifyInput } from '../state/input';
@@ -134,14 +134,40 @@ export const Library = forwardRef<HTMLInputElement>(function Library(_props, inp
   const kind = classifyInput(text);
   const collection = useMemo(() => sortTracks(Object.values(library), sort.key, sort.dir), [library, sort]);
 
+  const submit = (value: string) => {
+    void runQuery(value);
+    // An opened link is done with; clear it so the next one can be pasted.
+    if (classifyInput(value) === 'resolve') setText('');
+  };
+
+  // ⌘V works anywhere: a link opens right away, other text lands in the search box.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const box = (inputRef as RefObject<HTMLInputElement | null>).current;
+      const pasted = e.clipboardData?.getData('text/plain').trim();
+      if (!pasted) return;
+      if (classifyInput(pasted) === 'resolve') {
+        e.preventDefault();
+        submit(pasted);
+        return;
+      }
+      if (e.target === box) return; // ordinary text paste
+      e.preventDefault();
+      setText(pasted);
+      box?.focus();
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [inputRef]);
+
   const setTab = (t: LibraryTab) => useApp.setState({ tab: t });
   const setSort = (key: SortKey) => useApp.setState((s) => ({ sort: { key, dir: s.sort.key === key && s.sort.dir === 'desc' ? 'asc' : key === 'title' && s.sort.key !== key ? 'asc' : 'desc' } }));
 
   let body;
   if (tab === 'results') {
     if (searchError) body = <div className="lib-empty is-error">{searchError}</div>;
-    else if (busy && results.length === 0) body = <div className="lib-empty">Searching YouTube…</div>;
-    else if (results.length === 0) body = <div className="lib-empty">Type a search, or paste a YouTube link or playlist, then press Return.</div>;
+    else if (busy && results.length === 0) body = <div className="lib-empty">{classifyInput(resultsQuery) === 'resolve' ? 'Opening link…' : 'Searching YouTube…'}</div>;
+    else if (results.length === 0) body = <div className="lib-empty">Paste a YouTube link anywhere (⌘V) to put it on a deck, or type a search and press Return.</div>;
     else body = results.map((m) => <Row key={m.id} meta={m} cached={library[m.id]} refKey={refKey} />);
   } else if (tab === 'collection') {
     body = collection.length ? collection.map((t) => <Row key={t.id} meta={t} cached={t} refKey={refKey} />) : <div className="lib-empty">Tracks you load are kept here, with their BPM, key and cues.</div>;
@@ -156,7 +182,7 @@ export const Library = forwardRef<HTMLInputElement>(function Library(_props, inp
           className={`search ${busy ? 'is-busy' : ''}`}
           onSubmit={(e) => {
             e.preventDefault();
-            void runQuery(text);
+            submit(text);
           }}
         >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
@@ -174,7 +200,13 @@ export const Library = forwardRef<HTMLInputElement>(function Library(_props, inp
             aria-label="Search YouTube or paste a link"
             spellCheck={false}
           />
-          <span className={`search-mode mode-${kind}`}>{kind === 'resolve' ? 'Open link' : kind === 'search' ? 'Search' : '/'}</span>
+          {kind === 'empty' ? (
+            <span className="search-mode">/</span>
+          ) : (
+            <button type="submit" className={`search-mode mode-${kind}`}>
+              {kind === 'resolve' ? 'Open link' : 'Search'}
+            </button>
+          )}
         </form>
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'results'} onClick={() => setTab('results')}>

@@ -36,6 +36,8 @@ export interface AppState {
   deckLoad: Record<DeckId, DeckLoad>;
   /** Engine errors per deck (e.g. sync without a grid), shown inline on the deck. */
   deckErrors: Record<DeckId, string | null>;
+  /** A link dropped on the deck is being looked up. */
+  openingLink: Record<DeckId, boolean>;
   engineError: string | null;
 
   library: Record<string, CachedTrack>;
@@ -73,6 +75,7 @@ export const useApp = create<AppState>(() => ({
   mixer: null as unknown as MixerState,
   deckLoad: { A: emptyLoad, B: emptyLoad },
   deckErrors: { A: null, B: null },
+  openingLink: { A: false, B: false },
   engineError: null,
 
   library: {},

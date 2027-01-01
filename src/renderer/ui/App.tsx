@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { services } from '../state/services';
 import { useApp } from '../state/store';
 import { DeckPanel } from './DeckPanel';
+import { EssentialsMixer } from './Essentials';
 import { errorMessage } from './format';
 import { useKeyboard } from './keyboard';
 import { Library } from './Library';
@@ -45,14 +46,15 @@ export function App() {
   const browsing = useApp((s) => s.tab === 'browse');
   const tall = useApp((s) => s.tab === 'browse' && s.browseTall);
   useKeyboard(search);
+  const view = useApp((s) => s.settings.view);
   return (
-    <div className={`app ${browsing ? 'is-browsing' : ''} ${tall ? 'is-tall' : ''}`}>
+    <div className={`app view-${view} ${browsing ? 'is-browsing' : ''} ${tall ? 'is-tall' : ''}`}>
       <TopBar />
       <ToolBanner />
       <Waveforms />
       <main className="stage">
         <DeckPanel id="A" />
-        <Mixer />
+        {view === 'pro' ? <Mixer /> : <EssentialsMixer />}
         <DeckPanel id="B" />
       </main>
       <Library ref={search} />

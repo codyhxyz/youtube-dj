@@ -1664,6 +1664,11 @@ button:disabled {
 
 .search-mode.mode-search {
   color: var(--text);
+  background: none;
+}
+
+button.search-mode:hover {
+  filter: brightness(1.15);
 }
 
 .tabs {
@@ -2121,4 +2126,151 @@ button:disabled {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Essentials view ---------- */
+
+.view-essentials {
+  grid-template-rows: 40px 146px 316px minmax(0, 1fr);
+}
+
+.view-essentials .pro-only {
+  display: none;
+}
+
+.view-essentials .stage {
+  grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr);
+}
+
+.views button {
+  padding: 0 12px;
+}
+
+.es {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.es-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.deck-B .es-main {
+  flex-direction: row-reverse;
+}
+
+.es-play {
+  flex: none;
+  width: 84px;
+  max-height: none;
+  margin: 0;
+}
+
+.es-play:not(.is-on):not(:disabled) {
+  color: var(--deck);
+  border-color: var(--deck);
+}
+
+.es-read {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.es-read .key-badge {
+  min-width: 0;
+}
+
+@media (max-width: 1320px) {
+  .es-main {
+    gap: 12px;
+  }
+
+  .es-read .pitch-value {
+    font-size: 36px;
+  }
+}
+
+.es-match {
+  flex: none;
+  width: 124px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.es-match .btn {
+  width: 100%;
+}
+
+.es-match .es-match-btn {
+  height: 44px;
+  font-size: 15px;
+}
+
+.es-match .es-match-btn:not(:disabled) {
+  color: #161922;
+  background: var(--mint);
+  border-color: var(--mint);
+}
+
+.es-pitch {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  gap: 10px;
+}
+
+.es-pitch .es-step {
+  height: 40px;
+  padding: 0;
+  font: 700 22px/1 var(--f-num);
+}
+
+.es-speed {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 10px;
+}
+
+.es-label {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.es-bpm {
+  font-size: 12px;
+  color: var(--dim);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.es-bpm b {
+  font: 700 18px/1 var(--f-num);
+  color: var(--text);
+}
+
+.es-volume {
+  align-self: center;
+  text-align: center;
+}
+
+.leftovers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--cue);
+}
+
+.mixer .leftovers {
+  justify-content: center;
 }

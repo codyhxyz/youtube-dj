@@ -8,6 +8,17 @@
 - YouTube's page is muted so it can't play over your mix. "Page sound" turns it on for previewing.
 - The app is always dark now, including its menus and YouTube's page, on Macs set to light mode.
 
+## 0.1.3
+
+- **Two views, switched in the top bar.** **Essentials**, the new default, has five buttons per deck: Play, Match,
+  Original, and pitch down and up, plus the pitch strip and sliders for speed, volume and the crossfader. **Pro** has
+  every control, as before. If something set in Pro still changes the sound, Essentials says so and can clear it.
+- **Match** sets the speed, beat and key of one deck to the other in one click. **Original** undoes it.
+- **Paste a YouTube link anywhere with ⌘V and it goes on a deck.** It takes the empty deck. If both are taken it
+  goes to the queue, so a paste never replaces a loaded track. Playlists are listed in Results.
+- **The "Open link" button works.** It looked like a button but did nothing when clicked.
+- **Links can be dropped onto a deck** straight from a browser.
+
 ## 0.1.2
 
 - **Clearer message when YouTube blocks downloads.** YouTube sometimes turns away a network that has made many

@@ -24,7 +24,7 @@ interface RibbonProps {
   otherDeck: DeckId;
 }
 
-function PitchRibbon({ deck, value, onChange, baseKey, vinyl, otherKey, otherDeck }: RibbonProps) {
+export function PitchRibbon({ deck, value, onChange, baseKey, vinyl, otherKey, otherDeck }: RibbonProps) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; start: number; moved: boolean; fine: boolean; cell: number } | null>(null);
   const [active, setActive] = useState(false);
