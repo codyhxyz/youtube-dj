@@ -294,7 +294,7 @@ test('leaving the tab hides YouTube, pauses it, and brings the decks back', asyn
   expect((await view())!.url).toBe(url);
   await toolbar().getByRole('button', { name: 'Show decks' }).click();
   for (const d of ['A', 'B'] as const) await expect(deck(d)).toBeVisible();
-  await expect.poll(async () => (await view())!.bounds.height).toBeLessThan(300);
+  await expect.poll(async () => (await view())!.bounds.height).toBeLessThan(400); // Essentials' decks are shorter than Pro's
   await tab('Queue').click();
   await expect.poll(async () => (await view())!.visible).toBe(false);
 });
